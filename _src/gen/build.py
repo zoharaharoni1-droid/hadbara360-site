@@ -491,6 +491,8 @@ for ci, c in enumerate(CITIES):
         faqs = faqs + L["faq"]
     arrive = f'<div style="margin-top:22px;background:#eef7f1;border:1px solid #cfe6d8;border-radius:14px;padding:16px 18px"><b style="font-size:18px">🚐 מדבירים באזור, הגעה מהירה</b><p style="margin:6px 0 0">{E(L["arrive"])}</p></div>' if L.get("arrive") else ""
     season = f'<div class="prose" style="margin:14px 0 22px"><h3>מה אנחנו רואים {c["prep"]} לאורך השנה</h3><p>{E(L["season"])}</p></div>' if L.get("season") else ""
+    if L.get("photos"):
+        season += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:0 0 22px">' + "".join(f'<figure style="margin:0"><img src="/assets/{f}.webp" alt="{E(al)}" width="{w}" height="{h}" loading="lazy" decoding="async" style="width:100%;height:260px;object-fit:cover;border-radius:14px;display:block;box-shadow:0 4px 18px rgba(1,52,74,.1)"><figcaption style="margin-top:8px;font-size:15px;color:var(--text2)">{E(cap)}</figcaption></figure>' for f, al, cap, w, h in L["photos"]) + '</div>'
     if L.get("types"):
         types_html = "".join(f"<h3>{E(t)}</h3><p>{E(x)}</p>" for t, x in L["types"])
     else:
