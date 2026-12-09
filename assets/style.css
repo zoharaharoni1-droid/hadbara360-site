@@ -216,3 +216,4 @@ table.prices td:nth-child(3){font-weight:800;white-space:nowrap}
 .gcard span{color:var(--text2);font-size:16px}
 .gcard em{font-style:normal;color:var(--green-d);font-weight:700;margin-top:auto}
 .gcard:hover{border-color:var(--green-m)}
+.hero .hlic{margin:10px 0 0;font-size:15px;font-weight:600;color:#CFF0A8}

@@ -10,6 +10,8 @@ from deep_local import LOCAL
 from deep_combos import COMBO_PESTS, COMBO_CITIES, COMBOS
 from guides import GUIDES
 from deep_services import DEEP_SERVICES
+from deep_services2 import DEEP_SERVICES_2
+DEEP_SERVICES = {**DEEP_SERVICES, **DEEP_SERVICES_2}
 from deep_roaches import DEEP_ROACHES
 CITIES = CITIES[:-1] + CITIES_NEW + CITIES[-1:]   # "המרכז" נשאר אחרון
 DEEP_PESTS = {**DEEP_PESTS_1, **DEEP_PESTS_2}
@@ -18,7 +20,7 @@ WA_PHOTO = "https://api.whatsapp.com/send?phone=972559992266&text=" + "שלום!
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_ASSETS = os.path.join(ROOT, "site", "assets")
 OUT = os.path.join(ROOT, "dist")
-VER = "18"
+VER = "19"
 
 E = html.escape
 PEST_BY = {p["path"]: p for p in PESTS}
@@ -59,7 +61,22 @@ LB = {
   "description":"חברת הדברה מקצועית במרכז. רישיון מדביר במבנים ובשטח פתוח מס׳ "+LICENSE+"."
 }
 
+def fit_desc(desc, mx=158):
+    # תיאור לגוגל: עד ~158 תווים, תמיד מסתיים במשפט שלם (בלי "..."). מורידים משפטים מהאמצע, המשפט האחרון (חייגו) נשאר
+    d = " ".join(desc.split()).replace("...", ".").replace("…", ".")
+    if len(d) <= mx: return d
+    sents = [x.strip() for x in re.split(r"(?<=[.!?])\s+", d) if x.strip()]
+    keep = []  # לפי הסדר: כל משפט שעוד נכנס
+    for x in sents:
+        if len(" ".join(keep + [x])) <= mx: keep.append(x)
+    d = " ".join(keep) if keep and len(" ".join(keep)) >= 100 else (keep[0] if keep else d)
+    if len(d) > mx:  # משפט אחד ארוך: חותכים בפסיק / רווח ומסיימים בנקודה
+        cut = d[:mx-1]; i = max(cut.rfind("، "), cut.rfind(", "), cut.rfind(": "))
+        d = (cut[:i] if i > 60 else cut[:cut.rfind(" ")]).rstrip(" ,:–-") + "."
+    return d
+
 def page(path, title, desc, body, schema=None, noindex=False, head_extra=""):
+    desc = fit_desc(desc)
     sch = [LB] + (schema or [])
     sch_html = "".join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in sch)
     robots = '<meta name="robots" content="noindex">' if noindex else ''
@@ -108,7 +125,7 @@ def footer():
 <div style="max-width:300px;display:flex;flex-direction:column;gap:12px"><span class="lg"><img src="/assets/logo.svg" alt="הדברה 360" width="348" height="160" loading="lazy"></span><span>חברת הדברה מקצועית. רישיון מדביר במבנים ובשטח פתוח מס׳ {LICENSE}. חומרים מאושרים ע״י המשרד להגנת הסביבה.</span></div>
 <div><h3>הדברת מזיקים</h3><ul>{pests}<li><a href="{url("הדברת-מזיקים")}">כל המזיקים</a></li></ul></div>
 <div><h3>אזורי שירות</h3><ul>{cities}<li><a href="{url("אזורי-שירות")}">כל האזורים</a></li></ul></div>
-<div><h3>החברה</h3><ul><li><a href="{url("אודות")}">אודות</a></li><li><a href="{url("מחירון")}">מחירון הדברה</a></li><li><a href="{url("המלצות")}">ביקורות</a></li><li><a href="{url("שאלות-נפוצות")}">שאלות נפוצות</a></li><li><a href="{url("בלוג")}">מדריכים</a></li><li><a href="{url("אחריות")}">אחריות</a></li><li><a href="{url("יומן-ביצוע")}">יומן ביצוע</a></li></ul></div>
+<div><h3>החברה</h3><ul><li><a href="{url("אודות")}">אודות</a></li><li><a href="{url("מחירון")}">מחירון הדברה</a></li><li><a href="{url("המלצות")}">ביקורות</a></li><li><a href="{url("שאלות-נפוצות")}">שאלות נפוצות</a></li><li><a href="{url("בלוג")}">מדריכים</a></li><li><a href="{url("אחריות")}">אחריות</a></li><li><a href="{url("יומן-ביצוע")}">יומן ביצוע</a></li><li><a href="{url("חומרים-מאושרים-ובטיחות")}">חומרים מאושרים ובטיחות</a></li></ul></div>
 <div><h3>צרו קשר</h3><ul><li><a href="tel:{TEL}" class="ltr">{PHONE}</a></li><li><a href="{E(WA)}" target="_blank" rel="noopener">וואטסאפ</a></li><li><a href="mailto:hadbara360@gmail.com">hadbara360@gmail.com</a></li><li>א׳–ה׳ 7:00–21:00 · ו׳ 7:00–14:00</li><li><a href="{E(WA_SOS)}" target="_blank" rel="noopener">חירום בערב ובלילה – וואטסאפ</a></li></ul></div>
 </div>
 <div class="bottom"><span>© הדברה 360. כל הזכויות שמורות.</span><a href="{url("הצהרת-נגישות")}">הצהרת נגישות</a></div>
@@ -142,6 +159,14 @@ def rev_card(r):
             f'<div class="rev-who"><figcaption>{E(n)}</figcaption>{date}</div>{I_G}</div>'
             f'<span class="stars" aria-label="5 כוכבים">★★★★★</span><blockquote>{body}</blockquote></figure>')
 
+REV_POOL = [r for r in REVIEWS if len(r[1]) >= 50]
+def rev_pick(key, n=2, prefer=None):
+    # ביקורות שונות בכל דף (לפי מפתח הדף), במקום אותן 2–3 בכל האתר
+    pool = ([r for r in REV_POOL if prefer and prefer in r[1]] + [r for r in REV_POOL if not (prefer and prefer in r[1])])
+    if prefer and pool and prefer in pool[0][1]: return pool[:n]
+    i = sum(map(ord, key)) % len(pool)
+    return [pool[(i + k) % len(pool)] for k in range(n)]
+
 def reviews_html(items):
     return '<div class="reviews">' + "".join(rev_card(r) for r in items) + '</div>'
 
@@ -157,6 +182,18 @@ def faq_ans(a):  # [[טקסט|נתיב]] או [[טקסט|https://...]] → קי�
 
 def faq_plain(a):
     return re.sub(r"\[\[([^|\]]+)\|[^\]]+\]\]", r"\1", a)
+
+FAQ_TOPICS = [r"כמה מהר|בתוך יום|באותו יום|מתי (אתם )?מגיעים", r"^כמה עולה|^מה המחיר", r"אחריות", r"לצאת מהבית|לצאת מהדירה"]
+def faq_dedupe(items):
+    # שאלה אחת לכל נושא (למשל "כמה מהר אתם מגיעים" מול "אתם מגיעים בתוך יום?") — נשארת הראשונה
+    seen, out, qs = set(), [], set()
+    for q, a in items:
+        if q in qs: continue
+        t = next((i for i, r in enumerate(FAQ_TOPICS) if re.search(r, q)), None)
+        if t is not None and t in seen: continue
+        if t is not None: seen.add(t)
+        qs.add(q); out.append((q, a))
+    return out
 
 def faq_html(items):
     return '<div class="faq">' + "".join(f'<details><summary>{E(q)}</summary><p>{faq_ans(a)}</p></details>' for q, a in items) + '</div>'
@@ -183,6 +220,7 @@ def sub_hero(trail, h1, lead, img="photo-sprayer", show_price=False, bug="roach"
 {crumbs_html(trail)}
 <h1 style="margin-top:20px">{h1}</h1>
 <p class="lead">{lead}</p>
+<p class="hlic">רישיון מדביר במבנים ובשטח פתוח מס׳ {LICENSE} · חומרים מאושרים ע״י המשרד להגנת הסביבה</p>
 {price}
 <div class="ctas">{phone_btn()}{wa_btn()}</div>
 </div></div></section>''' + lead_form()
@@ -224,6 +262,8 @@ def pest_tiles(items, more=True):
     t = "".join(f'<a class="tile" href="{url(p["path"])}">{p["name"]}</a>' for p in items)
     if more: t += f'<a class="tile dark" href="{url("הדברת-מזיקים")}">לכל המזיקים</a>'
     return f'<div class="tiles">{t}</div>'
+
+PHOTO_ALT = {"photo-apartment":"ריסוס ממוקד בפנלים ובניקוזים בדירה","photo-drain-spray":"ריסוס ממוקד בניקוז מתחת לכיור במטבח","photo-field":"ריסוס צמחייה בשטח פתוח","photo-sprayer":"מדביר עם מרסס גב וחליפת מגן","photo-window":"ריסוס סביב חלון, עם חליפת מגן ומסכה"}
 
 def serv_card(s, desc=None):
     return f'<a class="card" href="{url(s["path"])}"><img src="/assets/{s["img"]}.webp" alt="" loading="lazy" width="786" height="450"><span class="b"><strong>{s["name"]}</strong><span>{desc or s["intro"].split(".")[0]+"."}</span><em>לפרטים ←</em></span></a>'
@@ -332,7 +372,7 @@ for p in PESTS:
     signs = "".join(f"<div>{E(s_)}</div>" for s_ in p["signs"])
     faqs = p["faq"] + d.get("faq", []) + [("יש אחריות על הטיפול?","כן. על כל הדברה ניתנת אחריות בכתב, לפי סוג המזיק."), ("מה מקבלים בסוף הטיפול?","יומן ביצוע דיגיטלי חתום, שנשלח אליכם (בדרך כלל בוואטסאפ): מה טופל ואיפה, באילו חומרים, הנחיות לבית ותנאי האחריות. [[מה זה יומן ביצוע|יומן-ביצוע]]")]
     others = [q for q in PESTS if q["path"] != p["path"]][:8]
-    rev = [r for r in REVIEWS if "פשפש" in r[1]] if "פשפש" in p["name"] else REVIEWS[1:3]
+    rev = rev_pick(p["path"], 2, "פשפש" if "פשפש" in p["name"] else None)
     toc = [("about", f"מה צריך לדעת על {p['name']}"), ("signs","סימנים לנגיעות")]
     if p["path"]=="הדברת-מזיקים/הדברת-תיקנים": toc.insert(1, ("types","סוגי התיקנים בישראל"))
     if d.get("why"): toc.append(("why","למה הם מגיעים"))
@@ -363,13 +403,13 @@ for p in PESTS:
 {steps_html(d["steps"]) if d.get("steps") else STEPS.replace("אבחון מקור הבעיה וטיפול בשיטה המתאימה.", E(p["method"]))}
 <div id="price" class="pricebox" style="scroll-margin-top:90px"><span><span style="display:block;color:#C7D8E0;font-size:16px">מחיר משוער</span><strong>{E(p["price"])}</strong></span>{phone_btn(label="")}</div>
 <p style="font-size:15px;color:var(--muted);margin-top:10px">המחיר הסופי נקבע לפי גודל הנכס והיקף הנגיעות. <a href="{url("מחירון")}">למחירון המלא</a></p>
-<p style="margin-top:14px">בסוף הטיפול מקבלים <a href="{url("יומן-ביצוע")}">יומן ביצוע דיגיטלי חתום</a>, בדרך כלל בוואטסאפ — מה טופל, באילו חומרים, הנחיות לבית ותנאי האחריות.</p>
+<p style="margin-top:14px">בסוף הטיפול מקבלים <a href="{url("יומן-ביצוע")}">יומן ביצוע דיגיטלי חתום</a>, בדרך כלל בוואטסאפ — מה טופל, באילו חומרים, הנחיות לבית ותנאי האחריות. יש תינוק או בעלי חיים? <a href="{url("חומרים-מאושרים-ובטיחות")}">כך שומרים על בטיחות</a>.</p>
 </div></section>
 {f'<section class="sec"><div class="wrap narrow">{H2("prep","איך מתכוננים להדברה?")}{ul(p["prep"])}</div></section>' if p.get("prep") else ""}
 {f'<section class="sec"><div class="wrap narrow split" style="align-items:flex-start"><div>{H2("after","אחרי הטיפול",";font-size:30px")}{ul(d["after"])}</div><div>{H2("prevent","איך מונעים חזרה",";font-size:30px")}{ul(d["prevent"])}</div></div></section>' if d.get("after") else ""}
 <section class="sec soft"><div class="wrap narrow"><h2>מה הלקוחות אומרים</h2><div style="margin-top:22px">{reviews_html(rev[:2])}</div></div></section>
 <section class="sec"><div class="wrap narrow">{H2("faq", f"שאלות נפוצות על {p['name']}")}{faq_html(faqs)}</div></section>
-<section class="sec soft"><div class="wrap narrow"><h2 style="font-size:26px;margin-bottom:16px">{p["h1"].split(":")[0]} באזור שלכם</h2>{combo_links}{city_chips()}
+<section class="sec soft"><div class="wrap narrow"><h2 style="font-size:26px;margin-bottom:16px">{p["h1"].split(":")[0]} באזור שלכם</h2>{combo_links}{city_chips([x["path"] for x in CITIES[:8]])}<p style="margin-top:10px"><a href="{url("אזורי-שירות")}" style="font-weight:700">לכל אזורי השירות ←</a></p>
 <h2 style="font-size:26px;margin:34px 0 16px">מזיקים נוספים</h2>{pest_tiles(others)}</div></section>
 {ctaband(f"{p['name']}? אל תחכו שזה יתפשט.")}'''
     pf = price_from_txt(p["price"])
@@ -384,10 +424,10 @@ body = f'''{sub_hero(trail, "הדברת מזיקים מכל הסוגים", "תי
 <h2 style="margin:48px 0 24px">מדריכים לפי סוג תיקן</h2><div class="tiles"><a class="tile" href="{url("הדברת-מזיקים/הדברת-תיקן-אמריקאי")}">תיקן אמריקאי (ג׳וקים גדולים)</a><a class="tile" href="{url("הדברת-מזיקים/הדברת-תיקן-גרמני")}">תיקן גרמני (ג׳וקים קטנים)</a></div>
 <h2 style="margin:48px 0 24px">שירותים נוספים</h2><div class="tiles"><a class="tile" href="{url("הרחקת-יונים")}">הרחקת יונים</a><a class="tile" href="{url("לוכד-נחשים")}">לכידת נחשים</a></div></div></section>
 {ctaband("לא בטוחים מה המזיק? שלחו תמונה ונזהה.")}'''
-pages["הדברת-מזיקים"] = page("הדברת-מזיקים", "הדברת מזיקים: כל סוגי המזיקים | הדברה 360", "מדריך הדברת מזיקים: תיקנים, נמלים, פשפש מיטה, מכרסמים, פרעושים, טרמיטים ועוד. מדביר מוסמך עם אחריות בכתב.", body, [crumbs_schema(trail)])
+pages["הדברת-מזיקים"] = page("הדברת-מזיקים", "הדברת מזיקים: כל סוגי המזיקים | הדברה 360", "הדברת מזיקים מכל הסוגים: תיקנים, נמלים, פשפש מיטה, מכרסמים, פרעושים, טרמיטים ועוד. איך מזהים, איך מטפלים וכמה זה עולה. מדביר מוסמך עם אחריות בכתב.", body, [crumbs_schema(trail)])
 
 # Services
-TRUST_DEEP = '<section class="sec soft"><div class="wrap"><h2 style="text-align:center;margin-bottom:24px">למה אפשר לסמוך עלינו</h2><div class="trust3"><div><span class="ti"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2.2"/><path d="M6 15c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 9h4M14 12h3"/></svg></span><h3>מדביר מוסמך</h3><p>רישיון מדביר במבנים ובשטח פתוח מס׳ ' + str(LICENSE) + ', בתוקף.</p></div><div><span class="ti"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><h3>חומרים מאושרים</h3><p>משתמשים רק בחומרים שמאושרים לשימוש בבתי מגורים, במינון לפי ההוראות.</p></div><div><span class="ti"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg></span><h3>יומן ביצוע בכתב</h3><p>בסוף כל טיפול מקבלים יומן מפורט: מה נעשה, באילו חומרים, והנחיות ברורות.</p></div></div></div></section>'
+TRUST_DEEP = '<section class="sec soft"><div class="wrap"><h2 style="text-align:center;margin-bottom:24px">למה אפשר לסמוך עלינו</h2><div class="trust3"><div><span class="ti"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2.2"/><path d="M6 15c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 9h4M14 12h3"/></svg></span><h3>מדביר מוסמך</h3><p>רישיון מדביר במבנים ובשטח פתוח מס׳ ' + str(LICENSE) + ', בתוקף.</p></div><div><span class="ti"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><h3>חומרים מאושרים</h3><p>משתמשים רק בחומרים שמאושרים לשימוש בבתי מגורים, במינון לפי ההוראות.</p><p style="margin-top:6px"><a href="/%D7%97%D7%95%D7%9E%D7%A8%D7%99%D7%9D-%D7%9E%D7%90%D7%95%D7%A9%D7%A8%D7%99%D7%9D-%D7%95%D7%91%D7%98%D7%99%D7%97%D7%95%D7%AA/">בטיחות בהדברה ←</a></p></div><div><span class="ti"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg></span><h3>יומן ביצוע בכתב</h3><p>בסוף כל טיפול מקבלים יומן מפורט: מה נעשה, באילו חומרים, והנחיות ברורות.</p></div></div></div></section>'
 SVC_HEAD = '<link rel="preload" as="image" href="/assets/photo-sprayer.webp" fetchpriority="high"><style>.svc-deep h2{font-size:30px;margin-top:26px;color:var(--navy)}.svc-deep h2:first-child{margin-top:0}.svc-deep .list li{margin-bottom:6px}.svc-deep ol.list{padding-right:22px}.svc-deep .tablebox{margin:4px 0}.svc-deep .tiles{margin-top:4px}@media(max-width:899px){.svc-deep h2{font-size:25px}}.svc-deep ul.list{list-style:none;padding-right:0}.svc-deep ul.list li{position:relative;padding-right:30px}.svc-deep ul.list li::before{content:"";position:absolute;right:0;top:.2em;width:20px;height:20px;border-radius:50%;background:#5DB02B url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 12.5l4 4 8-9%27/%3E%3C/svg%3E") center/13px no-repeat}.callout{margin:18px 0;padding:18px 20px;border-radius:14px;background:#EAF6FC;border-right:5px solid #0F6E8C}.callout strong{display:block;color:var(--navy);font-size:19px;margin-bottom:6px}.callout p{margin:0}.trust3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.trust3>div{background:#fff;border:1px solid #E3ECEF;border-radius:16px;padding:22px;box-shadow:0 2px 14px rgba(1,52,74,.08);text-align:center}.trust3 .ti{display:inline-flex;width:56px;height:56px;border-radius:50%;background:#EAF6FC;color:#0F6E8C;align-items:center;justify-content:center}.trust3 h3{margin:12px 0 6px;font-size:20px;color:var(--navy)}.trust3 p{margin:0;color:var(--text2)}@media(max-width:899px){.trust3{grid-template-columns:1fr}}.svc-deep td.pr{white-space:nowrap}.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}.opts>div{background:#fff;border:1px solid #E3ECEF;border-radius:16px;padding:18px 20px;box-shadow:0 2px 12px rgba(1,52,74,.06)}.opts>div.hi{border:2px solid #5DB02B}.opts h3{margin:0 0 4px;font-size:21px;color:var(--navy)}.opts .tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:#0F6E8C;border-radius:20px;padding:2px 10px;margin-bottom:8px}.opts>div.hi .tag{background:#5DB02B}.opts ul.list{margin-top:8px}@media(max-width:899px){.opts{grid-template-columns:1fr}}.svc-fig{margin:26px 0 0}.svc-fig img{width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 6px 24px rgba(1,52,74,.12)}.svc-fig figcaption{margin-top:10px;font-size:15px;color:var(--text2);text-align:center}.svc-deep h2[id],#faq{scroll-margin-top:96px}.tocsec{padding-bottom:0}.tocsec+.sec{padding-top:44px}.tocsec .toc{background:#EAF6FC;border:2px solid #BFE3F2;border-radius:16px;padding:16px 18px}.tocsec .toc-t,.toc summary{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:var(--navy)}.tocsec .toc-t::before,.toc summary::before{content:"";width:26px;height:26px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230F6E8C%27 stroke-width=%272.2%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M9 6h11M9 12h11M9 18h11%27/%3E%3Ccircle cx=%274.5%27 cy=%276%27 r=%271.3%27/%3E%3Ccircle cx=%274.5%27 cy=%2712%27 r=%271.3%27/%3E%3Ccircle cx=%274.5%27 cy=%2718%27 r=%271.3%27/%3E%3C/svg%3E") center/24px no-repeat}.tocsec .toc summary{cursor:pointer;list-style:none;user-select:none}.tocsec .toc summary::-webkit-details-marker{display:none}.tocsec .toc summary::after{content:"";margin-right:auto;width:34px;height:34px;flex:none;border-radius:50%;background:#5DB02B url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E") center/20px no-repeat;transition:transform .2s}.tocsec .toc details[open] summary::after{transform:rotate(180deg)}.tocsec .toc summary .hint{font-size:14px;font-weight:600;color:#0F6E8C}.tocsec .toc details[open] summary .hint{display:none}.tocsec .toc ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.tocsec .toc li{margin:0;counter-increment:t}.tocsec .toc ol{counter-reset:t}.tocsec .toc a{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #CFE6EF;border-radius:12px;padding:10px 12px;color:var(--navy);font-weight:700;text-decoration:none;font-size:16px;line-height:1.35;transition:background .15s,border-color .15s}.tocsec .toc a::before{content:counter(t);flex:none;width:24px;height:24px;border-radius:50%;background:#0F6E8C;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}.tocsec .toc a::after{content:"←";margin-right:auto;color:#5DB02B;font-weight:800;font-size:18px}.tocsec .toc a:hover,.toc a:focus-visible{background:#F2FAEC;border-color:#5DB02B}.tocsec .toc-m{display:none}@media(max-width:899px){.tocsec .toc-d{display:none}.tocsec .toc-m{display:block}.tocsec .toc ol{grid-template-columns:1fr}.tocsec .toc{padding:12px 14px}}.svc-deep table.prices td:nth-child(3){font-weight:400;white-space:normal}@media(max-width:899px){.svc-deep .tablebox{overflow:visible;border:0;box-shadow:none;background:none}.svc-deep table.prices,.svc-deep table.prices tbody,.svc-deep table.prices tr,.svc-deep table.prices td{display:block;width:auto}.svc-deep table.prices thead{display:none}.svc-deep table.prices tr{background:#fff;border:1px solid #E3ECEF;border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(1,52,74,.06)}.svc-deep table.prices td{border:0;padding:4px 0}.svc-deep table.prices td.tp{font-size:19px;color:var(--navy);padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid #E3ECEF}.svc-deep table.prices td[data-l]::before{content:attr(data-l) ": ";font-weight:700;color:var(--navy)}}</style>'
 for s in SERVICES:
     trail = [("דף הבית",""),("שירותי הדברה","שירותי-הדברה"),(s["name"],s["path"])]
@@ -396,13 +436,13 @@ for s in SERVICES:
     body = f'''{sub_hero(trail, s["h1"], E(s["intro"].split(". ")[0].rstrip(".")) + ".", s["img"])}
 <section class="sec"><div class="wrap split">
 <div><h2>{s["h1"]}</h2><p class="intro" style="margin-top:16px">{E(s["intro"])}</p><h3 style="font-size:24px;margin-top:28px">מה כולל השירות</h3><ul class="list">{pts}</ul></div>
-<div class="photo"><img src="/assets/{s["img"]}.webp" alt="" width="786" height="450" loading="lazy"></div>
+<div class="photo"><img src="/assets/{s["img"]}.webp" alt="{PHOTO_ALT.get(s["img"],"")}" width="786" height="450" loading="lazy"></div>
 </div></section>
-<section class="sec soft"><div class="wrap split" style="align-items:flex-start"><div><h2>איך זה עובד</h2>{STEPS}</div><div><h2>מה הלקוחות אומרים</h2><div style="margin-top:22px">{reviews_html(REVIEWS[2:4])}</div></div></div></section>
+<section class="sec soft"><div class="wrap split" style="align-items:flex-start"><div><h2>איך זה עובד</h2>{STEPS}</div><div><h2>מה הלקוחות אומרים</h2><div style="margin-top:22px">{reviews_html(rev_pick(s["path"]))}</div></div></div></section>
 <section class="sec"><div class="wrap"><h2 style="font-size:26px;margin-bottom:16px">שירותים נוספים</h2><div class="tiles">{"".join(f'<a class="tile" href="{url(x["path"])}">{x["name"]}</a>' for x in others)}</div>
 <h2 style="font-size:26px;margin:34px 0 16px">סוגי מזיקים</h2>{pest_tiles(TOP)}</div></section>
 {ctaband(s["name"] + "? דברו איתנו עכשיו.")}'''
-    pages[s["path"]] = page(s["path"], f'{s["h1"]} | הדברה 360', f'{s["h1"]} במרכז: {s["intro"][:90]}... חייגו {PHONE}.', body, [crumbs_schema(trail)])
+    pages[s["path"]] = page(s["path"], f'{s["h1"]} | הדברה 360', f'{s["h1"]} במרכז: {s["intro"].split(". ")[0].rstrip(".")}. חייגו {PHONE}.', body, [crumbs_schema(trail)])
     if s["path"] in DEEP_SERVICES:
         d = DEEP_SERVICES[s["path"]]
         cols = d.get("cols", ["מזיק", "שיטת הטיפול", "יציאה מהבית"])
@@ -428,7 +468,7 @@ for s in SERVICES:
 {toc_box}
 {secs}
 <section class="sec"><div class="wrap narrow prose svc-deep"><h2 id="faq">{d.get("faq_h", "שאלות נפוצות על הדברה בדירה")}</h2>{faq_html(d["faq"])}</div></section>
-<section class="sec soft"><div class="wrap"><h2 style="margin-bottom:22px">מה הלקוחות אומרים</h2>{reviews_html(REVIEWS[:3])}</div></section>
+<section class="sec soft"><div class="wrap"><h2 style="margin-bottom:22px">מה הלקוחות אומרים</h2>{reviews_html(rev_pick(s["path"], 3))}</div></section>
 <section class="sec"><div class="wrap"><h2 style="font-size:26px;margin-bottom:16px">שירותים נוספים</h2><div class="tiles">{"".join(f'<a class="tile" href="{url(x["path"])}">{x["name"]}</a>' for x in others)}</div>
 <h2 style="font-size:26px;margin:34px 0 16px">סוגי מזיקים</h2>{pest_tiles(TOP)}</div></section>
 {ctaband(s["name"] + "? דברו איתנו עכשיו.")}'''
@@ -464,7 +504,7 @@ for path, d in DEEP_ROACHES.items():
 {toc_box}
 {secs}
 <section class="sec"><div class="wrap narrow prose svc-deep"><h2 id="faq">{d.get("faq_h", "שאלות נפוצות על הדברה בדירה")}</h2>{faq_html(d["faq"])}</div></section>
-<section class="sec soft"><div class="wrap"><h2 style="margin-bottom:22px">מה הלקוחות אומרים</h2>{reviews_html(REVIEWS[:3])}</div></section>
+<section class="sec soft"><div class="wrap"><h2 style="margin-bottom:22px">מה הלקוחות אומרים</h2>{reviews_html(rev_pick(s["path"], 3))}</div></section>
 <section class="sec"><div class="wrap"><h2 style="font-size:26px;margin-bottom:16px">עוד באתר</h2><div class="tiles">{"".join(f'<a class="tile" href="{url(x["path"])}">{x["name"]}</a>' for x in others)}</div>
 <h2 style="font-size:26px;margin:34px 0 16px">סוגי מזיקים</h2>{pest_tiles(TOP)}</div></section>
 {ctaband(s["name"] + "? דברו איתנו עכשיו.")}'''
@@ -475,7 +515,7 @@ trail = [("דף הבית",""),("שירותי הדברה","שירותי-הדבר�
 body = f'''{sub_hero(trail, "שירותי הדברה", "הדברה לדירות, לבתים פרטיים, לבניינים, לעסקים ולמוסדות, בשיטה שמתאימה לכל מקום.")}
 <section class="sec"><div class="wrap"><div class="cards">{"".join(serv_card(s) for s in SERVICES)}</div></div></section>
 {ctaband("לא בטוחים איזה שירות מתאים? נייעץ בחינם.")}'''
-pages["שירותי-הדברה"] = page("שירותי-הדברה", "שירותי הדברה לבית ולעסק | הדברה 360", "שירותי הדברה: דירות, בתים פרטיים, בניינים, מסעדות, מוסדות חינוך, הדברה ללא ריסוס, הרחקת יונים ולכידת נחשים.", body, [crumbs_schema(trail)])
+pages["שירותי-הדברה"] = page("שירותי-הדברה", "שירותי הדברה לבית ולעסק | הדברה 360", "שירותי הדברה לבית ולעסק במרכז: דירות, בתים פרטיים, בניינים וועדי בית, מסעדות, מוסדות חינוך, הדברה ללא ריסוס והרחקת יונים. ייעוץ חינם.", body, [crumbs_schema(trail)])
 
 # Cities
 for ci, c in enumerate(CITIES):
@@ -489,6 +529,7 @@ for ci, c in enumerate(CITIES):
         faqs = [faqs[0], faqs[3]] + L.get("faq", []) + d.get("faq", [])
     elif L.get("faq"):
         faqs = faqs + L["faq"]
+    faqs = faq_dedupe(faqs)
     arrive = f'<div style="margin-top:22px;background:#eef7f1;border:1px solid #cfe6d8;border-radius:14px;padding:16px 18px"><b style="font-size:18px">🚐 מדבירים באזור, הגעה מהירה</b><p style="margin:6px 0 0">{E(L["arrive"])}</p></div>' if L.get("arrive") else ""
     season = f'<div class="prose" style="margin:14px 0 22px"><h3>מה אנחנו רואים {c["prep"]} לאורך השנה</h3><p>{E(L["season"])}</p></div>' if L.get("season") else ""
     if L.get("photos"):
@@ -500,7 +541,7 @@ for ci, c in enumerate(CITIES):
 <h3>בית פרטי או דירת גן</h3><p>בבית עם חצר המזיקים מגיעים בעיקר מבחוץ: מהגינה, מבורות הביוב, מהמחסן ומעצים שנוגעים בבית. לכן הטיפול כולל גם את החצר, את הביובים ואת הצמחייה, ולא רק את הבית עצמו.</p>
 <h3>בניין משותף וועד בית</h3><p>הדברה של הלובי, חדרי המדרגות, חדר האשפה, המקלט, החניון ובורות הביוב מונעת מהמזיקים לחזור לדירות. אנחנו מציעים לוועדי בית {c['prep']} גם אחזקה שוטפת בתדירות קבועה.</p>
 <h3>עסקים, מסעדות ומשרדים</h3><p>בעסקים אנחנו עובדים בשעות שלא מפריעות לפעילות, בחומרים מאושרים, ומספקים יומן ביצוע מסודר אחרי כל טיפול. למסעדות ולעסקי מזון אנחנו מציעים אחזקה שוטפת.</p>"""
-    rv = [REVIEWS[(ci*2) % len(REVIEWS)], REVIEWS[(ci*2+1) % len(REVIEWS)]]
+    rv = rev_pick(c["path"])
     about = "".join(f'<p>{E(x)}</p>' for x in d.get("about", []))
     hoods = ""
     if d.get("hoods"):
@@ -536,7 +577,7 @@ for ci, c in enumerate(CITIES):
 <section class="sec"><div class="wrap narrow">{H2("prices", f"מחירי הדברה {c['prep']}")}{mini_prices()}
 {photo_id_box()}</div></section>
 <section class="sec soft"><div class="wrap narrow split" style="align-items:flex-start">
-<div>{H2("how","איך זה עובד",";font-size:30px")}{STEPS}</div>
+<div>{H2("how","איך זה עובד",";font-size:30px")}{STEPS}<p style="margin-top:14px">בסוף כל טיפול: <a href="{url("יומן-ביצוע")}">יומן ביצוע</a>, <a href="{url("אחריות")}">אחריות בכתב</a> ו<a href="{url("חומרים-מאושרים-ובטיחות")}">הנחיות בטיחות</a> לבית עם תינוקות ובעלי חיים.</p></div>
 <div>{f'<h2 style="font-size:30px">טיפים {c["prep"]}</h2>' + ul(d["tips"]) if d.get("tips") else ""}</div>
 </div></section>
 <section class="sec"><div class="wrap narrow"><h2>לקוחות ממליצים</h2><div style="margin-top:22px">{reviews_html(rv)}</div></div></section>
@@ -554,17 +595,21 @@ for (pk, cp), cd in COMBOS.items():
     signs = "".join(f"<div>{E(s_)}</div>" for s_ in p["signs"])
     price_q = (f"כמה עולה {P['h1'].split(' (')[0]} {c['prep']}?", f"המחיר מתחיל מכ־{P['price_from']} ₪ לדירה ותלוי בגודל הנכס ובהיקף הנגיעות. מחיר משוער: {p['price']}. הצעת מחיר מדויקת ניתנת בטלפון, בחינם.") if P["price_from"] else (f"כמה עולה {P['h1']} {c['prep']}?", f"{p['price']}.")
     faqs = [price_q, (f"כמה מהר אתם מגיעים {c['prep']}?", f"אנחנו נותנים שירות בכל שכונות {c['name']}, ובדרך כלל אפשר לתאם הגעה באותו יום או למחרת.")] + d.get("faq", [])[:3] + [("יש אחריות?","כן. על כל הדברה ניתנת אחריות בכתב, לפי סוג המזיק.")]
+    faqs = faq_dedupe(faqs)
     others_here = [k for k in COMBO_PESTS if k != pk and (k, cp) in COMBOS]
     other_cities = [x for x in COMBO_CITIES if x != cp and (pk, x) in COMBOS]
     hoods = ""
     if dc.get("hoods"):
         hoods = f'<p style="margin-top:18px;color:var(--text2)"><strong>שכונות שבהן אנחנו עובדים:</strong> {E(", ".join(dc["hoods"]))} וכל שאר השכונות.</p>'
     toc = [("about", f"{P['short']} {c['prep']}"), ("signs","איך מזהים"), ("treat","איך מטפלים"), ("price","מחיר"), ("prevent","מניעה"), ("faq","שאלות נפוצות")]
+    why_c = next((r for n, pp, r in dc.get("pests", []) if pp == P["pest"] or n == P["short"]), "")
+    local_why = f'<p><strong>מה אנחנו רואים {c["prep"]}:</strong> {E(why_c)}</p>' if why_c else ""
+    tips_here = [t for t in dc.get("tips", []) if any(w in t for w in P["short"].split()[:1])]
     body = f'''{sub_hero(trail, h1 + ": מדביר מוסמך עם אחריות", E(cd["intro"].split(". ")[0].rstrip(".")) + ".", "photo-window", bug=("ant" if "נמל" in P["short"] else "roach"))}
 <section class="sec"><div class="wrap narrow">
 {toc_html(toc)}
 {H2("about", h1, ";margin-top:34px")}
-<div class="prose" style="margin-top:16px"><p>{E(cd["intro"])}</p><p>{E(cd["local"])}</p>{"".join(f"<p>{E(x)}</p>" for x in d.get("about", [])[:2])}</div>
+<div class="prose" style="margin-top:16px"><p>{E(cd["intro"])}</p><p>{E(cd["local"])}</p>{local_why}{"".join(f"<p>{E(x)}</p>" for x in d.get("about", [])[:1])}<p>רוצים להעמיק? <a href="{url(P["pest"])}">המדריך המלא: {P["h1"]}</a> — סימנים, שיטות טיפול ומניעה.</p></div>
 {hoods}
 <h3 id="signs" style="font-size:24px;margin-top:34px;scroll-margin-top:90px">איך מזהים {P["short"]}?</h3>
 <div class="signs">{signs}</div>
@@ -575,8 +620,8 @@ for (pk, cp), cd in COMBOS.items():
 {steps_html(d["steps"]) if d.get("steps") else ""}
 <div id="price" class="pricebox" style="scroll-margin-top:90px"><span><span style="display:block;color:#C7D8E0;font-size:16px">מחיר משוער {c["prep"]}</span><strong>{E(p["price"])}</strong></span>{phone_btn(label="")}</div>
 </div></section>
-<section class="sec"><div class="wrap narrow split" style="align-items:flex-start"><div>{H2("after","אחרי הטיפול",";font-size:30px")}{ul(d.get("after", []))}</div><div>{H2("prevent","איך מונעים חזרה",";font-size:30px")}{ul(d.get("prevent", []))}</div></div></section>
-<section class="sec soft"><div class="wrap narrow"><h2>לקוחות ממליצים</h2><div style="margin-top:22px">{reviews_html(([r for r in REVIEWS if "פשפש" in r[1]]+REVIEWS)[:2] if pk=="פשפש" else REVIEWS[1:3])}</div></div></section>
+<section class="sec"><div class="wrap narrow">{H2("prevent",f"איך מונעים חזרה {c['prep']}",";font-size:30px")}{ul((tips_here + d.get("prevent", []))[:5])}<p style="margin-top:12px">מה עושים בימים שאחרי הטיפול — <a href="{url(P["pest"])}">במדריך המלא</a>.</p></div></section>
+<section class="sec soft"><div class="wrap narrow"><h2>לקוחות ממליצים</h2><div style="margin-top:22px">{reviews_html(rev_pick(path, 2, "פשפש" if pk=="פשפש" else None))}</div></div></section>
 <section class="sec"><div class="wrap narrow">{H2("faq", f"שאלות נפוצות: {P['short']} {c['prep']}")}{faq_html(faqs)}</div></section>
 <section class="sec soft"><div class="wrap narrow">
 <h2 style="font-size:26px;margin-bottom:16px">עוד {c["prep"]}</h2><div class="chips"><a class="chip" href="{url(cp)}">הדברה {c["prep"]}</a>{"".join(f'<a class="chip" href="{url(combo_path(k,cp))}">{COMBO_PESTS[k]["h1"]} {c["prep"]}</a>' for k in others_here)}</div>
@@ -585,14 +630,18 @@ for (pk, cp), cd in COMBOS.items():
 {ctaband(f"{P['short']} {c['prep']}? נגיע ונפתור.")}'''
     pf = P["price_from"]
     title = f'{h1} ✔ ' + (f'מ־{pf} ₪ · ' if pf else '') + 'מדביר מוסמך | הדברה 360'
-    pages[path] = page(path, title, f'{h1}: {cd["intro"].split(". ")[0].rstrip(".")}. מדביר מוסמך, חומרים מאושרים ואחריות בכתב. חייגו {PHONE}.'[:300], body, [faq_schema(faqs), crumbs_schema(trail)])
+    first = cd["intro"].split(". ")[0].rstrip(".")
+    cdesc = f'{first}. מדביר מוסמך, חומרים מאושרים ואחריות בכתב. חייגו {PHONE}.'
+    if len(cdesc) > 158 or c["name"] not in first:
+        cdesc = f'{h1}: מדביר מוסמך מגיע לכל השכונות {c["prep"]}. אבחון, טיפול בחומרים מאושרים ואחריות בכתב. חייגו {PHONE}.'
+    pages[path] = page(path, title, cdesc, body, [faq_schema(faqs), crumbs_schema(trail)])
 
 trail = [("דף הבית",""),("אזורי שירות","אזורי-שירות")]
 body = f'''{sub_hero(trail, "אזורי שירות", "אנחנו נותנים שירות הדברה בכל אזור המרכז וגוש דן.")}
 <section class="sec"><div class="wrap"><div class="tiles">{"".join(f'<a class="tile" href="{url(c["path"])}">הדברה {c["prep"]}</a>' for c in CITIES)}</div>
 <h2 style="margin:48px 0 20px;font-size:30px">מדריכים לפי מזיק ועיר</h2><div class="chips">{"".join(f'<a class="chip" href="{url(combo_path(pk,cp))}">{COMBO_PESTS[pk]["h1"]} {CITY_BY[cp]["prep"]}</a>' for (pk,cp) in COMBOS)}</div></div></section>
 {ctaband("לא מצאתם את העיר שלכם? התקשרו, כנראה שנגיע.")}'''
-pages["אזורי-שירות"] = page("אזורי-שירות", "אזורי שירות: הדברה במרכז ובגוש דן | הדברה 360", "הדברה בתל אביב, רמת גן, גבעתיים, חולון, בת ים, פתח תקווה, גבעת שמואל, קריית אונו, בני ברק והרצליה.", body, [crumbs_schema(trail)])
+pages["אזורי-שירות"] = page("אזורי-שירות", "אזורי שירות: הדברה במרכז ובגוש דן | הדברה 360", "מדביר מוסמך בכל אזור המרכז וגוש דן: תל אביב, רמת גן, גבעתיים, חולון, בת ים, ראשון לציון, פתח תקווה, בני ברק, הרצליה ועוד.", body, [crumbs_schema(trail)])
 
 # About
 trail = [("דף הבית",""),("אודות","אודות")]
@@ -600,7 +649,7 @@ body = f'''{sub_hero(trail, "אודות הדברה 360", "מתמחים בהדב�
 <section class="sec"><div class="wrap split" style="align-items:flex-start">
 <div class="prose">
 <p>הדברה 360 היא חברת הדברה מקצועית שמטפלת בכל סוגי המזיקים: ממזיקים נפוצים כמו נמלים, תיקנים ומכרסמים, ועד בעיות מורכבות יותר כמו טרמיטים ופשפשי מיטה. אנחנו נותנים פתרון מקיף במחיר הוגן, בלי להתפשר על איכות השירות.</p>
-<h3>מדבירים עם רישיון הדברה ורישיון לכידת נחשים</h3>
+<h3>מדביר מוסמך, רישיון מס׳ {LICENSE}</h3>
 <p>הצוות שלנו מנוסה ומוסמך מטעם המשרד להגנת הסביבה. הניסיון מאפשר לנו להעריך במדויק את חומרת הבעיה ולתת שירות מלא: ניטור, הדברה ואחריות.</p>
 <h3>הדברה בטוחה</h3>
 <p>הבטיחות של הלקוחות ושל הסביבה קודמת לכל. אנחנו עובדים רק עם חומרים שאושרו ע״י המשרד להגנת הסביבה, כדי לצמצם ככל האפשר את הפגיעה בסביבה.</p>
@@ -612,14 +661,14 @@ body = f'''{sub_hero(trail, "אודות הדברה 360", "מתמחים בהדב�
 <div><img src="/assets/logo-mascot.webp" alt="הדברה 360 - לוגו החברה" width="260" height="260" loading="lazy" style="display:block;margin:0 auto 22px;width:260px;max-width:70%;height:auto">{FEAT}</div>
 </div></section>
 {ctaband("רוצים להכיר אותנו? התקשרו.")}'''
-pages["אודות"] = page("אודות", "אודות הדברה 360 | מדבירים מוסמכים", "הדברה 360: חברת הדברה מקצועית עם מדבירים מוסמכים, רישיון לכידת נחשים, חומרים מאושרים ואחריות בכתב.", body, [crumbs_schema(trail)])
+pages["אודות"] = page("אודות", "אודות הדברה 360 | מדבירים מוסמכים", "הדברה 360: חברת הדברה מקצועית במרכז. מדביר מוסמך, רישיון מדביר במבנים ובשטח פתוח מס׳ 2849, חומרים מאושרים ואחריות בכתב על כל טיפול.", body, [crumbs_schema(trail)])
 
 # FAQ
 trail = [("דף הבית",""),("שאלות נפוצות","שאלות-נפוצות")]
 body = f'''{sub_hero(trail, "שאלות נפוצות על הדברה", "כל מה שצריך לדעת לפני ואחרי הדברה.", show_price=False)}
 <section class="sec soft"><div class="wrap narrow">{faq_html(FAQ_GENERAL)}</div></section>
 {ctaband("לא מצאתם תשובה? נשמח לענות בטלפון.")}'''
-pages["שאלות-נפוצות"] = page("שאלות-נפוצות", "שאלות נפוצות על הדברה | הדברה 360", "איך מתכוננים להדברה, כמה זמן לצאת מהבית, מתי אפשר לשטוף ומה עושים כשיש תינוקות. תשובות ממדביר מוסמך.", body, [faq_schema(FAQ_GENERAL), crumbs_schema(trail)])
+pages["שאלות-נפוצות"] = page("שאלות-נפוצות", "שאלות נפוצות על הדברה | הדברה 360", "שאלות נפוצות על הדברה: איך מתכוננים, כמה זמן לצאת מהבית, מתי אפשר לשטוף, מה עושים כשיש תינוקות או חיות מחמד, ומה כוללת האחריות.", body, [faq_schema(FAQ_GENERAL), crumbs_schema(trail)])
 
 # Reviews
 ALL_REVIEWS_T = [(r["name"], r["text"], r["date"], r.get("avatar","")) for r in ALL_REVIEWS]
@@ -627,7 +676,7 @@ trail = [("דף הבית",""),("ביקורות","המלצות")]
 body = f'''{sub_hero(trail, "ביקורות והמלצות", f"כל הביקורות שלנו בגוגל – {REVIEWS_DATA['count']} ביקורות, ממוצע {REVIEWS_DATA['rating']:.1f} כוכבים.", show_price=False)}
 <section class="sec soft"><div class="wrap">{rating_bar(True)}{reviews_html(ALL_REVIEWS_T)}</div></section>
 {ctaband("מצטרפים ללקוחות המרוצים?")}'''
-pages["המלצות"] = page("המלצות", "ביקורות והמלצות לקוחות | הדברה 360", "ביקורות אמיתיות מגוגל על הדברה 360: מקצועיות, אמינות, עמידה בזמנים ומחיר הוגן.", body, [crumbs_schema(trail)])
+pages["המלצות"] = page("המלצות", "ביקורות והמלצות לקוחות | הדברה 360", f"{REVIEWS_DATA['count']} ביקורות אמיתיות מגוגל על הדברה 360, ממוצע {REVIEWS_DATA['rating']:.1f} כוכבים. לקוחות מספרים על מקצועיות, אמינות, עמידה בזמנים ומחיר הוגן.", body, [crumbs_schema(trail)])
 
 # Blog
 pages_title_short = {p["path"]: p["h1"].split(":")[0] for p in PESTS}
@@ -686,7 +735,7 @@ cards = "".join(f'<a class="gcard" href="{url(gpath(g))}"><strong>{E(g["h1"])}</
 body = f'''{sub_hero(trail, "מדריכים וטיפים", "תשובות של מדביר מוסמך לשאלות הכי נפוצות: איך מזהים, מה עושים, כמה זה עולה ואיך מונעים.", show_price=False)}
 <section class="sec soft"><div class="wrap"><div class="gcards">{cards}</div></div></section>
 {ctaband("לא מצאתם תשובה? שאלו אותנו.")}'''
-pages["בלוג"] = page("בלוג", "מדריכים וטיפים להדברה | הדברה 360", "מדריכים של מדביר מוסמך: פשפש מיטה, מחירי הדברה, קן צרעות, ג׳וקים בחורף ועוד.", body, [crumbs_schema(trail)])
+pages["בלוג"] = page("בלוג", "מדריכים וטיפים להדברה | הדברה 360", "מדריכים של מדביר מוסמך מהשטח: איך מזהים פשפש מיטה, כמה עולה הדברה, מה עושים עם קן צרעות, ג׳וקים בחורף ועוד. תשובות ברורות, בלי פחד.", body, [crumbs_schema(trail)])
 
 # Prices
 PRICE_FAQ = [
@@ -718,7 +767,7 @@ body = f'''{sub_hero(trail, "אחריות על ההדברה", "על כל הדב�
 <p>אם במהלך תקופת האחריות המזיקים חוזרים, פשוט התקשרו אלינו ונחזור לטפל.</p>
 </div></section>
 {ctaband("שאלה על האחריות? דברו איתנו.")}'''
-pages["אחריות"] = page("אחריות", "אחריות על הדברה | הדברה 360", "על כל הדברה של הדברה 360 ניתנת אחריות בכתב לפי סוג המזיק.", body, [crumbs_schema(trail)])
+pages["אחריות"] = page("אחריות", "אחריות על הדברה | הדברה 360", "על כל הדברה של הדברה 360 ניתנת אחריות בכתב, לפי סוג המזיק ושיטת הטיפול. מה האחריות כוללת, איך היא רשומה ביומן הביצוע ומה עושים אם המזיק חוזר.", body, [crumbs_schema(trail)])
 
 # Execution log (יומן ביצוע) — מה הלקוח מקבל בסוף כל טיפול
 LOG_FAQ = [
@@ -758,6 +807,46 @@ body = f'''{sub_hero(trail, "יומן ביצוע דיגיטלי: מה מקבלי
 {ctaband("רוצים טיפול עם יומן ביצוע ואחריות בכתב? דברו איתנו.")}'''
 pages["יומן-ביצוע"] = page("יומן-ביצוע", "יומן ביצוע דיגיטלי חתום אחרי כל הדברה | הדברה 360", "בסוף כל הדברה מקבלים יומן ביצוע חתום, בדרך כלל בוואטסאפ: מה טופל, באילו חומרים, הנחיות לבית ותנאי האחריות. מדביר מוסמך במרכז.", body, [crumbs_schema(trail), faq_schema(LOG_FAQ)])
 
+# Safety / approved materials — only facts already on the site
+SAFE_FAQ = [
+ ("באילו חומרים אתם משתמשים?","רק בחומרים שאושרו ע״י המשרד להגנת הסביבה, במינון לפי הוראות התכשיר. שם החומר, החומר הפעיל ומספר האצווה כתובים ביומן הביצוע שמקבלים בסוף הטיפול."),
+ ("כמה זמן צריך לצאת מהבית אחרי ריסוס?","בדרך כלל כשעה למבוגרים, כשלוש שעות לתינוקות ולנשים בהריון וכארבע שעות לבעלי חיים. הזמן המדויק כתוב ביומן הביצוע."),
+ ("יש לי תינוק שזוחל. מה עושים?","שוטפים את הרצפה לפני שהתינוק חוזר לזחול, ושומרים אותו מחוץ לבית לפי הזמן שנקבע. אפשר גם לבחור בטיפול בג׳לים ובפיתיונות, שבו לא צריך לצאת."),
+ ("ומה עם כלב, חתול, ציפור או אקווריום?","בעלי חיים יוצאים לזמן שנקבע, וקערות אוכל ומים מוציאים מהאזור ושוטפים. ציפורים ובעלי חיים קטנים מוציאים מהבית, ואקווריום מכסים ומכבים את המשאבה."),
+ ("מתי אפשר לשטוף?","משטחי מזון שוטפים מיד. את הרצפות והפנלים לא שוטפים ב־24 השעות הראשונות, אלא אם יש תינוק זוחל או בעלי חיים — ואז שוטפים לפני שהם חוזרים."),
+ ("איך בודקים שהמדביר מוסמך?","בודקים את מספר הרישיון ב[[מאגר המדבירים המורשים של המשרד להגנת הסביבה|https://www.gov.il/he/departments/dynamiccollectors/madbirim]]. מספר הרישיון של המדביר הראשי שלנו הוא 2849."),
+]
+SAFE_ROWS = [
+ ("ריסוס על פנלים וקירות","כן — לזמן שנקבע","לא לשטוף רצפה 24 שעות, אלא אם יש תינוק או בעלי חיים"),
+ ("ריסוס ממוקד בניקוזים ובצוקל","לא","לא מרססים על הרצפה; בשעה הראשונה עדיף להתרחק מהמטבח"),
+ ("ג׳לים וגרגירים","לא","לא לנקות את נקודות הג׳ל ולא לרסס לידן ספריי"),
+ ("מלכודות ותיבות למכרסמים","לא","לא להזיז ולא לגעת בתיבות; להרחיק ילדים ובעלי חיים מהן"),
+ ("ריסוס כל הבית (פרעושים)","כן","מפנים חפצים מהרצפה ומטפלים בחיית המחמד אצל וטרינר"),
+]
+trail = [("דף הבית",""),("חומרים מאושרים ובטיחות","חומרים-מאושרים-ובטיחות")]
+_rows = "".join(f"<tr><td><strong>{E(a)}</strong></td><td>{E(b)}</td><td>{E(c)}</td></tr>" for a,b,c in SAFE_ROWS)
+body = f'''{sub_hero(trail, "חומרים מאושרים ובטיחות בהדברה", "הדברה בטוחה לבית עם תינוקות, ילדים ובעלי חיים: חומרים מאושרים, שיטה שמתאימה לבית, והנחיות ברורות בכתב.", show_price=False)}
+<section class="sec"><div class="wrap narrow prose">
+<h2>חומרים מאושרים בלבד</h2>
+<p>אנחנו עובדים רק עם חומרים שאושרו ע״י המשרד להגנת הסביבה, במינון לפי הוראות התכשיר. את הטיפול מבצע מדביר בעל רישיון מדביר במבנים ובשטח פתוח מס׳ {LICENSE}.</p>
+<p>בסוף כל טיפול מקבלים <a href="{url("יומן-ביצוע")}">יומן ביצוע</a> שבו כתוב באילו חומרים השתמשנו — שם החומר, החומר הפעיל ומספר האצווה — באילו אזורים טיפלנו, וההנחיות לבית.</p>
+<h2>בטיחות מתחילה בבחירת השיטה</h2>
+<p>לא כל הדברה דורשת ריסוס, ולא כל ריסוס דורש לצאת מהבית. בתיקן גרמני, בנמלים ובמכרסמים אפשר לעבוד בג׳לים, בגרגירים ובמלכודות. בתיקן אמריקאי אפשר לרסס רק בניקוזים ובצוקל. לכן לפני הטיפול שואלים מי גר בבית — תינוק, אישה בהריון, כלב, חתול — ובוחרים שיטה לפי זה.</p>
+</div><div class="wrap narrow"><div class="tablebox"><table class="prices"><thead><tr><th scope="col">שיטה</th><th scope="col">צריך לצאת?</th><th scope="col">חשוב לדעת</th></tr></thead><tbody>{_rows}</tbody></table></div></div></section>
+<section class="sec soft"><div class="wrap narrow prose">
+<h2>זמני יציאה אחרי ריסוס</h2>
+<ul class="list"><li><strong>מבוגרים:</strong> בדרך כלל כשעה.</li><li><strong>תינוקות ונשים בהריון:</strong> כשלוש שעות.</li><li><strong>בעלי חיים:</strong> כארבע שעות.</li></ul>
+<p>אלה זמנים כלליים. הזמן המדויק לחומר שבו השתמשנו כתוב ביומן הביצוע.</p>
+<h2>בית עם תינוק או בעלי חיים</h2>
+<ul class="list"><li>לפני שתינוק זוחל או בעל חיים חוזרים, שוטפים במים וסבון את הרצפה ואת הפנלים באזורים שרוססו.</li><li>קערות אוכל ומים מוציאים מהאזור ושוטפים לפני השימוש.</li><li>ציפורים ובעלי חיים קטנים מוציאים מהבית; אקווריום מכסים ומכבים את המשאבה.</li><li>אפשר לבחור בטיפול בלי ריסוס, ואז אין צורך לצאת. ראו <a href="{url("הדברה-בלי-לצאת-מהבית")}">הדברה בלי לצאת מהבית</a> ו<a href="{url("הדברה-ללא-ריסוס-בגלים-גרגירים")}">הדברה ללא ריסוס</a>.</li></ul>
+<h2>אחרי הטיפול</h2>
+<ul class="list"><li>כשחוזרים פותחים חלונות ומאווררים.</li><li>משטחי מזון, שיש וכלים שנחשפו לריסוס שוטפים במים וסבון.</li><li>את הרצפות והפנלים לא שוטפים ב־24 השעות הראשונות, כדי שהחומר ימשיך לעבוד (אלא אם יש תינוק או בעלי חיים).</li></ul>
+<p>על כל הדברה ניתנת <a href="{url("אחריות")}">אחריות בכתב</a>.</p>
+<h2 id="faq">שאלות נפוצות על בטיחות בהדברה</h2>
+</div><div class="wrap narrow">{faq_html(SAFE_FAQ)}</div></section>
+{ctaband("יש תינוק או בעלי חיים בבית? נתאים את הטיפול.")}'''
+pages["חומרים-מאושרים-ובטיחות"] = page("חומרים-מאושרים-ובטיחות", "חומרים מאושרים ובטיחות בהדברה: תינוקות ובעלי חיים | הדברה 360", "הדברה בטוחה בחומרים מאושרים ע״י המשרד להגנת הסביבה: כמה זמן לצאת מהבית, מתי לשטוף, ומה עושים כשיש תינוק, כלב או חתול בבית.", body, [crumbs_schema(trail), faq_schema(SAFE_FAQ)])
+
 # Accessibility
 trail = [("דף הבית",""),("הצהרת נגישות","הצהרת-נגישות")]
 body = f'''<section class="sec"><div class="wrap narrow prose">{crumbs_html(trail, dark=True)}
@@ -769,7 +858,7 @@ body = f'''<section class="sec"><div class="wrap narrow prose">{crumbs_html(trai
 <p>אם נתקלתם בקושי בגלישה באתר, נשמח לשמוע ולתקן. רכז הנגישות: זוהר אהרוני, טלפון: <a href="tel:{TEL}" class="ltr">{PHONE}</a>, דוא״ל: <a href="mailto:hadbara360@gmail.com" class="ltr">hadbara360@gmail.com</a>.</p>
 <p>תאריך עדכון ההצהרה: 29.10.2026.</p>
 </div></section>'''
-pages["הצהרת-נגישות"] = page("הצהרת-נגישות", "הצהרת נגישות | הדברה 360", "הצהרת הנגישות של אתר הדברה 360.", body)
+pages["הצהרת-נגישות"] = page("הצהרת-נגישות", "הצהרת נגישות | הדברה 360", "הצהרת הנגישות של אתר הדברה 360: אילו התאמות נגישות יש באתר, ואיך פונים אלינו בטלפון, בוואטסאפ או במייל אם נתקלתם בבעיית נגישות.", body)
 
 # Thank you
 body = f'''<section class="sec"><div class="wrap narrow" style="text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center">
