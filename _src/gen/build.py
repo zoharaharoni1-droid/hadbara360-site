@@ -20,7 +20,7 @@ WA_PHOTO = "https://api.whatsapp.com/send?phone=972559992266&text=" + "שלום!
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_ASSETS = os.path.join(ROOT, "site", "assets")
 OUT = os.path.join(ROOT, "dist")
-VER = "20"
+VER = "21"
 
 E = html.escape
 PEST_BY = {p["path"]: p for p in PESTS}
@@ -44,6 +44,11 @@ def abs_url(path):
 
 def phone_btn(cls="btn btn-g", label="חייגו: "):
     return f'<a class="{cls}" href="tel:{TEL}">{I_PHONE}<span>{label}<span class="ltr">{PHONE}</span></span></a>'
+
+def call_box(title, sub=None):
+    # תיבת "הכי מהיר: להתקשר" — באמצע דפי הנחיתה (מזיק / עיר / מזיק+עיר), למי שהגיע מקליק
+    sub = sub or "ספרו לנו מה ראיתם, ותקבלו תשובה ברורה: מה זה, איך מטפלים וכמה זה יעלה. ייעוץ והצעת מחיר בחינם."
+    return f'''<div class="callbox"><strong>{title}</strong><p>{sub}</p><a class="btn btn-g" href="tel:{TEL}">{I_PHONE}<span>התקשרו: <span class="ltr">{PHONE}</span></span></a><a class="cb-wa" href="{E(WA)}" target="_blank" rel="noopener">{I_WA}או שלחו תמונה בוואטסאפ</a></div>'''
 
 def wa_btn(cls="btn btn-o", label="וואטסאפ"):
     return f'<a class="{cls}" href="{E(WA)}" target="_blank" rel="noopener">{I_WA}{label}</a>'
@@ -213,7 +218,7 @@ def nobug(kind="roach", mini=False):
     return f'<div class="{"nobug-mini" if mini else "nobug"}" aria-hidden="true"><img src="{src}" alt="" width="120" height="120" decoding="async"></div>'
 NOBUG = nobug()
 
-def sub_hero(trail, h1, lead, img="photo-sprayer", show_price=False, bug="roach", icon=True, pos=""):
+def sub_hero(trail, h1, lead, img="photo-sprayer", show_price=False, bug="roach", icon=True, pos="", pest=None):
     # מחיר "החל מ־" מוצג רק בעמוד הבית
     price = ''
     return f'''<section class="hero sub" style="background-image:url('/assets/{img}.webp'){";background-position:" + pos if pos else ""}"><div class="ov">{nobug(bug) if icon else ""}<div class="wrap">
@@ -223,12 +228,14 @@ def sub_hero(trail, h1, lead, img="photo-sprayer", show_price=False, bug="roach"
 <p class="hlic">רישיון מדביר במבנים ובשטח פתוח מס׳ {LICENSE} · חומרים מאושרים ע״י המשרד להגנת הסביבה</p>
 {price}
 <div class="ctas">{phone_btn()}{wa_btn()}</div>
-</div></div></section>''' + lead_form()
+</div></div></section>''' + lead_form(pest)
 
 SUPA_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlsdWJsaGdhd2dmem54cGRyZnJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzMzMwNjAsImV4cCI6MjA5NjkwOTA2MH0.RMUX-pVuO4AGqtyGrAOxbW3RBPvBm6QnNeO0li6SY4E"  # מפתח ציבורי. ההרשאות במסד מאפשרות לאתר רק להוסיף ליד
 
-def lead_form():
-    opts = "".join(f"<option>{p['name']}</option>" for p in PESTS if p.get("top")) + "<option>אחר</option>"
+def lead_form(pest=None):
+    names = [p['name'] for p in PESTS if p.get("top")]
+    if pest and pest not in names: names = [pest] + names
+    opts = "".join(f"<option{' selected' if n == pest else ''}>{n}</option>" for n in names) + "<option>אחר</option>"
     return f'''<div class="leadwrap"><form class="lead-form" id="lead" data-k="{SUPA_ANON}" novalidate>
 <div class="t"><strong>מעדיפים שנחזור אליכם?</strong><span>השאירו פרטים וקבלו 10% הנחה</span></div>
 <label>שם מלא<input type="text" id="lead-name" autocomplete="name" maxlength="80" required></label>
@@ -386,11 +393,12 @@ for p in PESTS:
     combo_links = ""
     if combos_here:
         combo_links = '<div class="chips" style="margin-bottom:18px">' + "".join(f'<a class="chip" href="{url(combo_path(pk,cp))}">{COMBO_PESTS[pk]["short"]} {CITY_BY_ALL[cp]["prep"]}</a>' for pk,cp in combos_here) + '</div>'
-    body = f'''{sub_hero(trail, p["h1"] + " מקצועית, עם אחריות בכתב", E(p["intro"].split(". ")[0]) + ". מדביר מוסמך מגיע, מאבחן ומטפל עד הסוף.", bug=("ant" if "נמל" in p["name"] else "roach"))}
+    body = f'''{sub_hero(trail, p["h1"] + " מקצועית, עם אחריות בכתב", E(p["intro"].split(". ")[0]) + ". מדביר מוסמך מגיע, מאבחן ומטפל עד הסוף.", bug=("ant" if "נמל" in p["name"] else "roach"), pest=p["name"])}
 <section class="sec"><div class="wrap narrow">
 {toc_html(toc)}
 {H2("about", f"מה צריך לדעת על {p['name']}", ";margin-top:34px")}
 <div class="prose" style="margin-top:16px"><p>{E(p["intro"])}</p>{about}</div>
+{call_box(f"יש לכם {p['name']}? הכי מהיר — להתקשר")}
 {ROACH_BOX if p["path"]=="הדברת-מזיקים/הדברת-תיקנים" else ""}
 <h3 id="signs" style="font-size:24px;margin-top:34px;scroll-margin-top:90px">סימנים לנגיעות</h3>
 <div class="signs">{signs}</div>
@@ -408,7 +416,7 @@ for p in PESTS:
 {f'<section class="sec"><div class="wrap narrow">{H2("prep","איך מתכוננים להדברה?")}{ul(p["prep"])}</div></section>' if p.get("prep") else ""}
 {f'<section class="sec"><div class="wrap narrow split" style="align-items:flex-start"><div>{H2("after","אחרי הטיפול",";font-size:30px")}{ul(d["after"])}</div><div>{H2("prevent","איך מונעים חזרה",";font-size:30px")}{ul(d["prevent"])}</div></div></section>' if d.get("after") else ""}
 <section class="sec soft"><div class="wrap narrow"><h2>מה הלקוחות אומרים</h2><div style="margin-top:22px">{reviews_html(rev[:2])}</div></div></section>
-<section class="sec"><div class="wrap narrow">{H2("faq", f"שאלות נפוצות על {p['name']}")}{faq_html(faqs)}</div></section>
+<section class="sec"><div class="wrap narrow">{H2("faq", f"שאלות נפוצות על {p['name']}")}{faq_html(faqs)}{call_box("לא מצאתם תשובה? תשאלו את המדביר", "שיחה קצרה, בלי התחייבות. נסביר מה כדאי לעשות במקרה שלכם וכמה זה יעלה.")}</div></section>
 <section class="sec soft"><div class="wrap narrow"><h2 style="font-size:26px;margin-bottom:16px">{p["h1"].split(":")[0]} באזור שלכם</h2>{combo_links}{city_chips([x["path"] for x in CITIES[:8]])}<p style="margin-top:10px"><a href="{url("אזורי-שירות")}" style="font-weight:700">לכל אזורי השירות ←</a></p>
 <h2 style="font-size:26px;margin:34px 0 16px">מזיקים נוספים</h2>{pest_tiles(others)}</div></section>
 {ctaband(f"{p['name']}? אל תחכו שזה יתפשט.")}'''
@@ -560,6 +568,7 @@ for ci, c in enumerate(CITIES):
 {toc_html(toc)}
 {H2("about", f"שירותי הדברה {c['prep']}", ";margin-top:34px")}
 <div class="prose" style="margin-top:16px">{"" if d.get("about") else f"<p>{E(c['local'])}</p>"}{about}{f"<p>{E(d['homes'])}</p>" if d.get("homes") else ""}</div>
+{call_box(f"צריכים מדביר {c['prep']}? הכי מהיר — להתקשר")}
 {arrive}
 {hoods}
 <div class="cards" style="margin-top:28px">{serv_card(SERV_BY["הדברה-בדירות"],"טיפול נקי ושקט, כולל אפשרות להדברה ללא ריסוס.")}{serv_card(SERV_BY["הדברת-בניינים"],"לובי, חדרי אשפה, מקלטים, ביובים ואחזקה שוטפת.")}{serv_card(SERV_BY["אחזקה-שותפת-למסעדות"],"אחזקה שוטפת לעסקי מזון, בשעות שמתאימות לכם.")}</div>
@@ -582,7 +591,7 @@ for ci, c in enumerate(CITIES):
 <div>{f'<h2 style="font-size:30px">טיפים {c["prep"]}</h2>' + ul(d["tips"]) if d.get("tips") else ""}</div>
 </div></section>
 <section class="sec"><div class="wrap narrow"><h2>לקוחות ממליצים</h2><div style="margin-top:22px">{reviews_html(rv)}</div></div></section>
-<section class="sec soft"><div class="wrap narrow">{H2("faq", f"שאלות נפוצות: הדברה {c['prep']}")}{faq_html(faqs)}</div></section>
+<section class="sec soft"><div class="wrap narrow">{H2("faq", f"שאלות נפוצות: הדברה {c['prep']}")}{faq_html(faqs)}{call_box("לא מצאתם תשובה? תשאלו את המדביר", "שיחה קצרה, בלי התחייבות. נסביר מה כדאי לעשות במקרה שלכם וכמה זה יעלה.")}</div></section>
 <section class="sec"><div class="wrap narrow"><h2 style="font-size:26px;margin-bottom:16px">מגיעים גם לערים הסמוכות</h2>{city_chips([n for n in c["near"] if n in CITY_BY])}</div></section>
 {ctaband(f"צריכים מדביר {c['prep']}? דברו איתנו עכשיו.")}'''
     pages[c["path"]] = page(c["path"], f'הדברה {c["prep"]} ✔ מדביר מוסמך עם אחריות | הדברה 360', f'הדברה {c["prep"]}: מדביר מוסמך לדירות, בניינים ועסקים. חומרים מאושרים, אחריות בכתב והצעת מחיר בחינם. חייגו {PHONE}.', body, [faq_schema(faqs), crumbs_schema(trail)])
@@ -606,7 +615,7 @@ for (pk, cp), cd in COMBOS.items():
     why_c = next((r for n, pp, r in dc.get("pests", []) if pp == P["pest"] or n == P["short"]), "")
     local_why = f'<p><strong>מה אנחנו רואים {c["prep"]}:</strong> {E(why_c)}</p>' if why_c else ""
     tips_here = [t for t in dc.get("tips", []) if any(w in t for w in P["short"].split()[:1])]
-    body = f'''{sub_hero(trail, h1 + ": מדביר מוסמך עם אחריות", E(cd["intro"].split(". ")[0].rstrip(".")) + ".", "photo-window", bug=("ant" if "נמל" in P["short"] else "roach"))}
+    body = f'''{sub_hero(trail, h1 + ": מדביר מוסמך עם אחריות", E(cd["intro"].split(". ")[0].rstrip(".")) + ".", "photo-window", bug=("ant" if "נמל" in P["short"] else "roach"), pest=p["name"])}
 <section class="sec"><div class="wrap narrow">
 {toc_html(toc)}
 {H2("about", h1, ";margin-top:34px")}
@@ -623,7 +632,7 @@ for (pk, cp), cd in COMBOS.items():
 </div></section>
 <section class="sec"><div class="wrap narrow">{H2("prevent",f"איך מונעים חזרה {c['prep']}",";font-size:30px")}{ul((tips_here + d.get("prevent", []))[:5])}<p style="margin-top:12px">מה עושים בימים שאחרי הטיפול — <a href="{url(P["pest"])}">במדריך המלא</a>.</p></div></section>
 <section class="sec soft"><div class="wrap narrow"><h2>לקוחות ממליצים</h2><div style="margin-top:22px">{reviews_html(rev_pick(path, 2, "פשפש" if pk=="פשפש" else None))}</div></div></section>
-<section class="sec"><div class="wrap narrow">{H2("faq", f"שאלות נפוצות: {P['short']} {c['prep']}")}{faq_html(faqs)}</div></section>
+<section class="sec"><div class="wrap narrow">{H2("faq", f"שאלות נפוצות: {P['short']} {c['prep']}")}{faq_html(faqs)}{call_box("לא מצאתם תשובה? תשאלו את המדביר", "שיחה קצרה, בלי התחייבות. נסביר מה כדאי לעשות במקרה שלכם וכמה זה יעלה.")}</div></section>
 <section class="sec soft"><div class="wrap narrow">
 <h2 style="font-size:26px;margin-bottom:16px">עוד {c["prep"]}</h2><div class="chips"><a class="chip" href="{url(cp)}">הדברה {c["prep"]}</a>{"".join(f'<a class="chip" href="{url(combo_path(k,cp))}">{COMBO_PESTS[k]["h1"]} {c["prep"]}</a>' for k in others_here)}</div>
 <h2 style="font-size:26px;margin:30px 0 16px">{P["h1"]} בערים נוספות</h2><div class="chips"><a class="chip" href="{url(P["pest"])}">{P["h1"]}: המדריך המלא</a>{"".join(f'<a class="chip" href="{url(combo_path(pk,x))}">{P["short"]} {CITY_BY[x]["prep"]}</a>' for x in other_cities)}</div>
