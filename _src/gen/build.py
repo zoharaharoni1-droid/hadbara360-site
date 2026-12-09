@@ -559,7 +559,7 @@ for ci, c in enumerate(CITIES):
 <section class="sec"><div class="wrap narrow">
 {toc_html(toc)}
 {H2("about", f"שירותי הדברה {c['prep']}", ";margin-top:34px")}
-<div class="prose" style="margin-top:16px"><p>{E(c["local"])}</p>{about}{f"<p>{E(d['homes'])}</p>" if d.get("homes") else ""}</div>
+<div class="prose" style="margin-top:16px">{"" if d.get("about") else f"<p>{E(c['local'])}</p>"}{about}{f"<p>{E(d['homes'])}</p>" if d.get("homes") else ""}</div>
 {arrive}
 {hoods}
 <div class="cards" style="margin-top:28px">{serv_card(SERV_BY["הדברה-בדירות"],"טיפול נקי ושקט, כולל אפשרות להדברה ללא ריסוס.")}{serv_card(SERV_BY["הדברת-בניינים"],"לובי, חדרי אשפה, מקלטים, ביובים ואחזקה שוטפת.")}{serv_card(SERV_BY["אחזקה-שותפת-למסעדות"],"אחזקה שוטפת לעסקי מזון, בשעות שמתאימות לכם.")}</div>
@@ -838,9 +838,11 @@ trail = [("דף הבית",""),("הדברת מזיקים","הדברת-מזיקי�
 _idrows = "".join(f'<tr><td class="tp"><strong><a href="{url(pp)}">{E(_idname(pp))}</a></strong></td><td data-l="סימן עיקרי">{E(_idsign(pp))}</td><td data-l="איפה מסתתר">{E(w)}</td><td data-l="טיפול עיקרי">{E(t)}</td></tr>' for pp, w, t in ID_ROWS)
 body = f'''{sub_hero(trail, "איך מזהים מזיקים בבית", "סימנים קצרים למזיקים הנפוצים, איפה הם מסתתרים ואיך מטפלים בהם. לא בטוחים? צלמו ושלחו בוואטסאפ, ונזהה בחינם.", show_price=False)}
 <section class="sec"><div class="wrap narrow">{photo_id_box()}
+<p style="margin-top:12px">זיהוי מתמונה נותן כיוון ראשוני. את הזיהוי הסופי עושה המדביר בבדיקה במקום, לפני שבוחרים שיטת טיפול.</p>
 <h2 style="margin-top:30px">השוואה מהירה</h2></div><div class="wrap narrow svc-deep"><div class="tablebox"><table class="prices"><thead><tr><th scope="col">מזיק</th><th scope="col">סימן עיקרי</th><th scope="col">איפה מסתתר</th><th scope="col">טיפול עיקרי</th></tr></thead><tbody>{_idrows}</tbody></table></div></div></section>
 <section class="sec soft"><div class="wrap narrow"><h2 style="margin-bottom:18px">הסימנים לכל מזיק</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">{"".join(_id_card(pp) for pp, w, t in ID_ROWS)}</div>
-<p style="margin-top:18px">מזיקים נוספים: <a href="{url("הדברת-מזיקים")}">כל סוגי המזיקים</a>.</p></div></section>
+<p style="margin-top:18px">עקיצות ולא ברור ממה? <a href="{url("בלוג/מה-עקץ-אותי")}">מה עקץ אותי? איך מזהים מי עוקץ</a>. יש בארץ גם תיקנים פחות נפוצים, כמו התיקן המזרחי — ראו <a href="{url("הדברת-מזיקים/הדברת-תיקנים")}">סוגי התיקנים</a>.</p>
+<p>מזיקים נוספים: <a href="{url("הדברת-מזיקים/הדברת-צרעות")}">צרעות</a> · <a href="{url("הדברת-מזיקים/הדברת-דג-הכסף")}">דג הכסף</a> · <a href="{url("הדברת-מזיקים/עש-המזון")}">עש המזון</a> · <a href="{url("הדברת-מזיקים/הדברת-קרציות")}">קרציות</a> · <a href="{url("הדברת-מזיקים/זבובים")}">זבובים</a> · <a href="{url("הדברת-מזיקים")}">כל סוגי המזיקים</a>.</p></div></section>
 <section class="sec"><div class="wrap narrow"><h2 id="faq">שאלות נפוצות על זיהוי מזיקים</h2>{faq_html(ID_FAQ)}</div></section>
 {ctaband("זיהיתם? נטפל עוד היום.")}'''
 pages["איך-מזהים-מזיקים"] = page("איך-מזהים-מזיקים", "איך מזהים מזיקים בבית: סימנים וטבלת השוואה | הדברה 360", "איך מזהים איזה מזיק יש בבית: תיקן אמריקאי או גרמני, נמלים, פשפש מיטה, פרעושים, מכרסמים וכיני יונים. סימנים, איפה מסתתרים ואיך מטפלים.", body, [crumbs_schema(trail), faq_schema(ID_FAQ)], head_extra=SVC_HEAD)
