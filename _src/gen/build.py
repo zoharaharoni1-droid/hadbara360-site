@@ -20,7 +20,7 @@ WA_PHOTO = "https://api.whatsapp.com/send?phone=972559992266&text=" + "שלום!
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_ASSETS = os.path.join(ROOT, "site", "assets")
 OUT = os.path.join(ROOT, "dist")
-VER = "19"
+VER = "20"
 
 E = html.escape
 PEST_BY = {p["path"]: p for p in PESTS}
@@ -125,7 +125,7 @@ def footer():
 <div style="max-width:300px;display:flex;flex-direction:column;gap:12px"><span class="lg"><img src="/assets/logo.svg" alt="הדברה 360" width="348" height="160" loading="lazy"></span><span>חברת הדברה מקצועית. רישיון מדביר במבנים ובשטח פתוח מס׳ {LICENSE}. חומרים מאושרים ע״י המשרד להגנת הסביבה.</span></div>
 <div><h3>הדברת מזיקים</h3><ul>{pests}<li><a href="{url("הדברת-מזיקים")}">כל המזיקים</a></li></ul></div>
 <div><h3>אזורי שירות</h3><ul>{cities}<li><a href="{url("אזורי-שירות")}">כל האזורים</a></li></ul></div>
-<div><h3>החברה</h3><ul><li><a href="{url("אודות")}">אודות</a></li><li><a href="{url("מחירון")}">מחירון הדברה</a></li><li><a href="{url("המלצות")}">ביקורות</a></li><li><a href="{url("שאלות-נפוצות")}">שאלות נפוצות</a></li><li><a href="{url("בלוג")}">מדריכים</a></li><li><a href="{url("אחריות")}">אחריות</a></li><li><a href="{url("יומן-ביצוע")}">יומן ביצוע</a></li><li><a href="{url("חומרים-מאושרים-ובטיחות")}">חומרים מאושרים ובטיחות</a></li></ul></div>
+<div><h3>החברה</h3><ul><li><a href="{url("אודות")}">אודות</a></li><li><a href="{url("מחירון")}">מחירון הדברה</a></li><li><a href="{url("המלצות")}">ביקורות</a></li><li><a href="{url("שאלות-נפוצות")}">שאלות נפוצות</a></li><li><a href="{url("בלוג")}">מדריכים</a></li><li><a href="{url("אחריות")}">אחריות</a></li><li><a href="{url("יומן-ביצוע")}">יומן ביצוע</a></li><li><a href="{url("חומרים-מאושרים-ובטיחות")}">חומרים מאושרים ובטיחות</a></li><li><a href="{url("איך-מזהים-מזיקים")}">איך מזהים מזיקים</a></li></ul></div>
 <div><h3>צרו קשר</h3><ul><li><a href="tel:{TEL}" class="ltr">{PHONE}</a></li><li><a href="{E(WA)}" target="_blank" rel="noopener">וואטסאפ</a></li><li><a href="mailto:hadbara360@gmail.com">hadbara360@gmail.com</a></li><li>א׳–ה׳ 7:00–21:00 · ו׳ 7:00–14:00</li><li><a href="{E(WA_SOS)}" target="_blank" rel="noopener">חירום בערב ובלילה – וואטסאפ</a></li></ul></div>
 </div>
 <div class="bottom"><span>© הדברה 360. כל הזכויות שמורות.</span><a href="{url("הצהרת-נגישות")}">הצהרת נגישות</a></div>
@@ -421,6 +421,7 @@ for p in PESTS:
 trail = [("דף הבית",""),("הדברת מזיקים","הדברת-מזיקים")]
 body = f'''{sub_hero(trail, "הדברת מזיקים מכל הסוגים", "תיקנים, נמלים, פשפש מיטה, מכרסמים, טרמיטים ועוד. בחרו את המזיק ותגלו איך מזהים אותו ואיך אנחנו מטפלים בו.")}
 <section class="sec"><div class="wrap"><h2 style="margin-bottom:24px">בחרו מזיק</h2>{pest_tiles(PESTS, more=False)}
+<p style="margin-top:22px;font-size:19px"><a href="{url("איך-מזהים-מזיקים")}" style="font-weight:800">לא בטוחים מה המזיק? איך מזהים מזיקים ←</a></p>
 <h2 style="margin:48px 0 24px">מדריכים לפי סוג תיקן</h2><div class="tiles"><a class="tile" href="{url("הדברת-מזיקים/הדברת-תיקן-אמריקאי")}">תיקן אמריקאי (ג׳וקים גדולים)</a><a class="tile" href="{url("הדברת-מזיקים/הדברת-תיקן-גרמני")}">תיקן גרמני (ג׳וקים קטנים)</a></div>
 <h2 style="margin:48px 0 24px">שירותים נוספים</h2><div class="tiles"><a class="tile" href="{url("הרחקת-יונים")}">הרחקת יונים</a><a class="tile" href="{url("לוכד-נחשים")}">לכידת נחשים</a></div></div></section>
 {ctaband("לא בטוחים מה המזיק? שלחו תמונה ונזהה.")}'''
@@ -442,7 +443,7 @@ for s in SERVICES:
 <section class="sec"><div class="wrap"><h2 style="font-size:26px;margin-bottom:16px">שירותים נוספים</h2><div class="tiles">{"".join(f'<a class="tile" href="{url(x["path"])}">{x["name"]}</a>' for x in others)}</div>
 <h2 style="font-size:26px;margin:34px 0 16px">סוגי מזיקים</h2>{pest_tiles(TOP)}</div></section>
 {ctaband(s["name"] + "? דברו איתנו עכשיו.")}'''
-    pages[s["path"]] = page(s["path"], f'{s["h1"]} | הדברה 360', f'{s["h1"]} במרכז: {s["intro"].split(". ")[0].rstrip(".")}. חייגו {PHONE}.', body, [crumbs_schema(trail)])
+    pages[s["path"]] = page(s["path"], f'{s["h1"]} | הדברה 360', s.get("desc") or f'{s["h1"]} במרכז: {s["intro"].split(". ")[0].rstrip(".")}. חייגו {PHONE}.', body, [crumbs_schema(trail)])
     if s["path"] in DEEP_SERVICES:
         d = DEEP_SERVICES[s["path"]]
         cols = d.get("cols", ["מזיק", "שיטת הטיפול", "יציאה מהבית"])
@@ -806,6 +807,43 @@ body = f'''{sub_hero(trail, "יומן ביצוע דיגיטלי: מה מקבלי
 </div><div class="wrap narrow">{faq_html(LOG_FAQ)}</div></section>
 {ctaband("רוצים טיפול עם יומן ביצוע ואחריות בכתב? דברו איתנו.")}'''
 pages["יומן-ביצוע"] = page("יומן-ביצוע", "יומן ביצוע דיגיטלי חתום אחרי כל הדברה | הדברה 360", "בסוף כל הדברה מקבלים יומן ביצוע חתום, בדרך כלל בוואטסאפ: מה טופל, באילו חומרים, הנחיות לבית ותנאי האחריות. מדביר מוסמך במרכז.", body, [crumbs_schema(trail), faq_schema(LOG_FAQ)])
+
+# Pest identification hub — signs and methods already on the pest pages
+ID_ROWS = [  # (pest path, where it hides, main treatment)
+ ("הדברת-מזיקים/הדברת-תיקן-אמריקאי","ניקוזים, סיפונים, ביוב וחדרי אשפה","ריסוס ממוקד בפנלים ובניקוזים"),
+ ("הדברת-מזיקים/הדברת-תיקן-גרמני","ארונות המטבח, מאחורי מכשירי חשמל","ג׳לים ומלכודות, בלי לצאת"),
+ ("הדברת-מזיקים/נמלים","לאורך פנלים, שיש וחלונות","ריסוס פנלים, ג׳לים או גרגירים"),
+ ("הדברת-מזיקים/הדברת-נמלת-האש-הקטנה","בגינה, על עצים וצמחים","ריסוס ופיזור גרגירים בחצר"),
+ ("הדברת-מזיקים/פשפש-מיטה","בתפרי המזרן, במיטה ובסדקים","טיפול ממוקד וטיפול חוזר"),
+ ("הדברת-מזיקים/פרעושים","על הרצפה ובאזורי המנוחה של חיות המחמד","ריסוס כל הרצפה + טיפול בחיה אצל וטרינר"),
+ ("הדברת-מזיקים/הדברת-מכרסמים","מטבח, ארונות, מחסן, תקרה","מלכודות ותיבות האכלה סגורות"),
+ ("הדברת-מזיקים/הדברת-כיני-יונים","ליד חלון או תריס עם קן יונים","ריסוס הקן והאדנים + הרחקת יונים"),
+]
+ID_NAMES = {"הדברת-מזיקים/הדברת-תיקן-אמריקאי":("תיקן אמריקאי",["גדול, חום־אדמדם, ליד ניקוזים ובלילה","יכול לעוף למרחקים קצרים בלילות חמים"]),
+            "הדברת-מזיקים/הדברת-תיקן-גרמני":("תיקן גרמני",["קטן ובהיר עם שני פסים כהים","הפרשות כהות דמויות גרגרי פלפל בארונות"])}
+def _id_card(pp):
+    if pp in ID_NAMES: name, sg = ID_NAMES[pp]
+    else:
+        p = PEST_BY[pp]; name, sg = p["name"], p["signs"][:3]
+    return f'<div style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px"><h3 style="margin:0 0 8px;font-size:22px"><a href="{url(pp)}" style="color:var(--navy)">{E(name)}</a></h3><ul class="list" style="margin:0">' + "".join(f"<li>{E(x)}</li>" for x in sg) + f'</ul><a href="{url(pp)}" style="font-weight:800;display:inline-block;margin-top:8px">למדריך המלא ←</a></div>'
+_idname = lambda pp: ID_NAMES[pp][0] if pp in ID_NAMES else PEST_BY[pp]["name"]
+_idsign = lambda pp: ID_NAMES[pp][1][0] if pp in ID_NAMES else PEST_BY[pp]["signs"][0]
+ID_FAQ = [
+ ("איך אדע איזה מזיק יש לי?","צלמו את המזיק או את הסימנים ושלחו לנו בוואטסאפ, ונזהה בשבילכם בחינם."),
+ ("עקיצות בלילה — זה פשפש מיטה?","לא בהכרח. עקיצות יכולות להיות גם מיתושים, מפרעושים, מנמלת האש הקטנה או מכיני יונים. כתבנו על זה מדריך: [[מה עקץ אותי?|בלוג/מה-עקץ-אותי]]."),
+ ("מה ההבדל בין תיקן אמריקאי לגרמני?","האמריקאי גדול ועולה מהביוב והניקוזים; מטפלים בו בריסוס. הגרמני קטן, חי בתוך המטבח, ומטפלים בו בג׳לים ובמלכודות."),
+ ("כיני יונים או פשפש מיטה?","כיני יונים מופיעות בדרך כלל ליד חלון או תריס שמאחוריו יש קן. פשפש מיטה מסתתר במיטה עצמה."),
+]
+trail = [("דף הבית",""),("הדברת מזיקים","הדברת-מזיקים"),("איך מזהים מזיקים","איך-מזהים-מזיקים")]
+_idrows = "".join(f'<tr><td class="tp"><strong><a href="{url(pp)}">{E(_idname(pp))}</a></strong></td><td data-l="סימן עיקרי">{E(_idsign(pp))}</td><td data-l="איפה מסתתר">{E(w)}</td><td data-l="טיפול עיקרי">{E(t)}</td></tr>' for pp, w, t in ID_ROWS)
+body = f'''{sub_hero(trail, "איך מזהים מזיקים בבית", "סימנים קצרים למזיקים הנפוצים, איפה הם מסתתרים ואיך מטפלים בהם. לא בטוחים? צלמו ושלחו בוואטסאפ, ונזהה בחינם.", show_price=False)}
+<section class="sec"><div class="wrap narrow">{photo_id_box()}
+<h2 style="margin-top:30px">השוואה מהירה</h2></div><div class="wrap narrow svc-deep"><div class="tablebox"><table class="prices"><thead><tr><th scope="col">מזיק</th><th scope="col">סימן עיקרי</th><th scope="col">איפה מסתתר</th><th scope="col">טיפול עיקרי</th></tr></thead><tbody>{_idrows}</tbody></table></div></div></section>
+<section class="sec soft"><div class="wrap narrow"><h2 style="margin-bottom:18px">הסימנים לכל מזיק</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">{"".join(_id_card(pp) for pp, w, t in ID_ROWS)}</div>
+<p style="margin-top:18px">מזיקים נוספים: <a href="{url("הדברת-מזיקים")}">כל סוגי המזיקים</a>.</p></div></section>
+<section class="sec"><div class="wrap narrow"><h2 id="faq">שאלות נפוצות על זיהוי מזיקים</h2>{faq_html(ID_FAQ)}</div></section>
+{ctaband("זיהיתם? נטפל עוד היום.")}'''
+pages["איך-מזהים-מזיקים"] = page("איך-מזהים-מזיקים", "איך מזהים מזיקים בבית: סימנים וטבלת השוואה | הדברה 360", "איך מזהים איזה מזיק יש בבית: תיקן אמריקאי או גרמני, נמלים, פשפש מיטה, פרעושים, מכרסמים וכיני יונים. סימנים, איפה מסתתרים ואיך מטפלים.", body, [crumbs_schema(trail), faq_schema(ID_FAQ)], head_extra=SVC_HEAD)
 
 # Safety / approved materials — only facts already on the site
 SAFE_FAQ = [
