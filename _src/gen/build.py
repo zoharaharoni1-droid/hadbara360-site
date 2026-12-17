@@ -63,7 +63,7 @@ LB = {
   "telephone":"+972-55-999-2266","email":"hadbara360@gmail.com","image":DOMAIN+"/assets/logo-square.png","logo":DOMAIN+"/assets/logo-square.png","priceRange":"₪₪",
   "areaServed":[c["name"] for c in CITIES if c["path"]!="הדברה-במרכז"],
   "openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Sunday","Monday","Tuesday","Wednesday","Thursday"],"opens":"07:00","closes":"21:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Friday","opens":"07:00","closes":"14:00"}],
-  "description":"חברת הדברה מקצועית במרכז. רישיון מדביר במבנים ובשטח פתוח מס׳ "+LICENSE+"."
+  "description":"חברת הדברה מקצועית במרכז. רישיון מדביר במבנים ובשטח פתוח מס׳ "+LICENSE+". הדברה בריסוס וגם ללא ריסוס (ג׳לים, גרגירים ומלכודות) — השיטה נבחרת לפי המזיק והשטח, עם ייעוץ לפני הטיפול."
 }
 
 def fit_desc(desc, mx=158):
@@ -324,12 +324,12 @@ home = f'''<section class="hero home" style="background-image:url('/assets/hero-
 {lead_form()}
 <section class="sec"><div class="wrap split">
 <div><span class="eyebrow">למה הדברה 360</span><h2>הדברה מקצועית, ב־360 מעלות</h2>
-<p class="intro" style="margin-top:16px">אנחנו לא רק מרססים. מאבחנים את מקור הבעיה, מטפלים בשיטה המתאימה ונשארים זמינים גם אחרי, כדי שהמזיקים לא יחזרו.</p>{FEAT}</div>
+<p class="intro" style="margin-top:16px">אנחנו לא רק מרססים. מאבחנים את מקור הבעיה, מטפלים בשיטה המתאימה ונשארים זמינים גם אחרי, כדי שהמזיקים לא יחזרו.</p><p class="intro" style="margin-top:10px">את שיטת הטיפול בוחרים לפי המזיק והשטח: ריסוס כשצריך, או טיפול בלי ריסוס בג׳לים, גרגירים ומלכודות. לא בטוחים מה מתאים לכם? נייעץ בטלפון לפני הטיפול.</p>{FEAT}</div>
 <div class="photo"><img src="/assets/photo-window.webp" alt="מדביר מוסמך בעבודה בתוך בית" width="786" height="450"><div class="g"><span class="stars" aria-label="5 כוכבים">★★★★★</span><br>לקוחות ממליצים עלינו בגוגל</div></div>
 </div></section>
 <section class="sec soft" id="services"><div class="wrap">
 <div class="sec-head"><div><span class="eyebrow">שירותי הדברה</span><h2>פתרון מותאם לכל מקום</h2></div><a class="allsvc" href="{url("שירותי-הדברה")}">לכל שירותי ההדברה <span aria-hidden="true">←</span></a></div>
-<div class="cards">{serv_card(SERV_BY["הדברה-בדירות"],"טיפול נקי ושקט, כולל הדברה ללא ריסוס בג׳לים ובגרגירים.")}{serv_card(SERV_BY["הדברת-בניינים"],"שטחים משותפים, ביובים ואחזקה שוטפת לוועדי בית.")}{serv_card(SERV_BY["אחזקה-שותפת-למסעדות"],"עמידה בדרישות התברואה, בלי לעצור את העסק.")}</div>
+<div class="cards">{serv_card(SERV_BY["הדברה-בדירות"],"ריסוס, או ג׳לים וגרגירים בלי ריסוס — לפי המזיק והשטח.")}{serv_card(SERV_BY["הדברת-בניינים"],"שטחים משותפים, ביובים ואחזקה שוטפת לוועדי בית.")}{serv_card(SERV_BY["אחזקה-שותפת-למסעדות"],"עמידה בדרישות התברואה, בלי לעצור את העסק.")}</div>
 <div class="more-svc"><h3>מחפשים שירות אחר?</h3><div class="more-chips">{"".join(f'<a href="{url(x["path"])}">{x["name"]}</a>' for x in SERVICES if x["path"] not in ("הדברה-בדירות","הדברת-בניינים","אחזקה-שותפת-למסעדות"))}</div><a class="allsvc big" href="{url("שירותי-הדברה")}">לכל שירותי ההדברה <span aria-hidden="true">←</span></a></div>
 </div></section>
 <section class="sec" id="pests"><div class="wrap">
@@ -350,7 +350,7 @@ home = f'''<section class="hero home" style="background-image:url('/assets/hero-
 <div><h2>אזורי שירות</h2><p class="intro" style="margin:16px 0">מגיעים אליכם בכל אזור המרכז:</p>{city_chips()}</div>
 </div></section>
 {ctaband("יש מזיק בבית? נפתור את זה היום.", f"הדברה החל מ־{PRICE_FROM} ₪ · ייעוץ והצעת מחיר בחינם.")}'''
-pages[""] = page("", f"הדברה 360 | חברת הדברה מקצועית במרכז, החל מ־{PRICE_FROM} ₪", "הדברה מקצועית לכל סוגי המזיקים: תיקנים, נמלים, פשפש מיטה, מכרסמים ועוד. מדביר מוסמך, רישיון 2849, אחריות בכתב. חייגו 055-9992266.", home, head_extra=HOME_HEAD)
+pages[""] = page("", f"הדברה 360 | חברת הדברה מקצועית במרכז, החל מ־{PRICE_FROM} ₪", "הדברה מקצועית לכל סוגי המזיקים: תיקנים, נמלים, פשפש מיטה, מכרסמים ועוד. ריסוס או ג׳לים — לפי המזיק. מדביר מוסמך, רישיון 2849, אחריות בכתב. חייגו 055-9992266.", home, head_extra=HOME_HEAD)
 
 # ---------------- Guides (blog) ----------------
 def gtext(s):
@@ -571,7 +571,7 @@ for ci, c in enumerate(CITIES):
 {call_box(f"צריכים מדביר {c['prep']}? הכי מהיר — להתקשר")}
 {arrive}
 {hoods}
-<div class="cards" style="margin-top:28px">{serv_card(SERV_BY["הדברה-בדירות"],"טיפול נקי ושקט, כולל אפשרות להדברה ללא ריסוס.")}{serv_card(SERV_BY["הדברת-בניינים"],"לובי, חדרי אשפה, מקלטים, ביובים ואחזקה שוטפת.")}{serv_card(SERV_BY["אחזקה-שותפת-למסעדות"],"אחזקה שוטפת לעסקי מזון, בשעות שמתאימות לכם.")}</div>
+<div class="cards" style="margin-top:28px">{serv_card(SERV_BY["הדברה-בדירות"],"ריסוס, או ג׳לים וגרגירים בלי ריסוס — לפי המזיק והשטח.")}{serv_card(SERV_BY["הדברת-בניינים"],"לובי, חדרי אשפה, מקלטים, ביובים ואחזקה שוטפת.")}{serv_card(SERV_BY["אחזקה-שותפת-למסעדות"],"אחזקה שוטפת לעסקי מזון, בשעות שמתאימות לכם.")}</div>
 </div></section>
 <section class="sec soft"><div class="wrap narrow">{H2("pests", f"המזיקים הנפוצים {c['prep']}")}
 {season}
