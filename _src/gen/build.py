@@ -9,9 +9,11 @@ from deep_cities import CITIES_NEW, DEEP_CITIES
 from deep_local import LOCAL
 from deep_combos import COMBO_PESTS, COMBO_CITIES, COMBOS
 from guides import GUIDES
+from deep_summer import SUMMER_PESTS, AMERICAN_SUMMER_SECTION, AMERICAN_SUMMER_FAQ, DEEP_SNAKES, GUIDE_ROACH_SUMMER
+GUIDES.insert(0, GUIDE_ROACH_SUMMER)
 from deep_services import DEEP_SERVICES
 from deep_services2 import DEEP_SERVICES_2
-DEEP_SERVICES = {**DEEP_SERVICES, **DEEP_SERVICES_2}
+DEEP_SERVICES = {**DEEP_SERVICES, **DEEP_SERVICES_2, **DEEP_SNAKES}
 from deep_roaches import DEEP_ROACHES
 CITIES = CITIES[:-1] + CITIES_NEW + CITIES[-1:]   # "המרכז" נשאר אחרון
 DEEP_PESTS = {**DEEP_PESTS_1, **DEEP_PESTS_2}
@@ -375,14 +377,16 @@ ROACH_TYPES_HTML = ROACH_TYPES_HTML.replace("__U1__", url("הדברת-מזיקי
 ROACH_BOX = '<h3 id="types" style="font-size:24px;margin-top:34px;scroll-margin-top:90px">סוגי התיקנים בישראל</h3><p style="margin-top:10px">שני הסוגים הנפוצים בבתים ובעסקים הם התיקן האמריקאי והתיקן הגרמני, ולכל אחד מהם יש מדריך מלא:</p>' + ROACH_TYPES_HTML + '<p style="margin-top:16px">יש בארץ עוד שני סוגים, פחות נפוצים: <strong>התיקן המזרחי</strong> — כהה, כמעט שחור, שאוהב מקומות לחים כמו מרתפים וביוב — ו<strong>התיקן חום־הפסים</strong>, תיקן קטן עם פסים בהירים, שמסתתר במקומות יבשים וחמים, גם בריהוט ובמכשירי חשמל. לא בטוחים איזה סוג יש לכם? שלחו תמונה בוואטסאפ ונזהה.</p>'
 for p in PESTS:
     d = DEEP_PESTS.get(p["path"], {})
+    sm = SUMMER_PESTS.get(p["path"], {})
     trail = [("דף הבית",""),("הדברת מזיקים","הדברת-מזיקים"),(p["name"],p["path"])]
     signs = "".join(f"<div>{E(s_)}</div>" for s_ in p["signs"])
-    faqs = p["faq"] + d.get("faq", []) + [("יש אחריות על הטיפול?","כן. על כל הדברה ניתנת אחריות בכתב, לפי סוג המזיק."), ("מה מקבלים בסוף הטיפול?","יומן ביצוע דיגיטלי חתום, שנשלח אליכם (בדרך כלל בוואטסאפ): מה טופל ואיפה, באילו חומרים, הנחיות לבית ותנאי האחריות. [[מה זה יומן ביצוע|יומן-ביצוע]]")]
+    faqs = p["faq"] + d.get("faq", []) + sm.get("faq", []) + [("יש אחריות על הטיפול?","כן. על כל הדברה ניתנת אחריות בכתב, לפי סוג המזיק."), ("מה מקבלים בסוף הטיפול?","יומן ביצוע דיגיטלי חתום, שנשלח אליכם (בדרך כלל בוואטסאפ): מה טופל ואיפה, באילו חומרים, הנחיות לבית ותנאי האחריות. [[מה זה יומן ביצוע|יומן-ביצוע]]")]
     others = [q for q in PESTS if q["path"] != p["path"]][:8]
     rev = rev_pick(p["path"], 2, "פשפש" if "פשפש" in p["name"] else None)
     toc = [("about", f"מה צריך לדעת על {p['name']}"), ("signs","סימנים לנגיעות")]
     if p["path"]=="הדברת-מזיקים/הדברת-תיקנים": toc.insert(1, ("types","סוגי התיקנים בישראל"))
     if d.get("why"): toc.append(("why","למה הם מגיעים"))
+    if sm.get("season"): toc.append(("season","בקיץ: מה משתנה"))
     toc += [("treat","איך אנחנו מטפלים"),("price","כמה זה עולה")]
     if p.get("prep"): toc.append(("prep","איך מתכוננים"))
     if d.get("after"): toc.append(("after","אחרי הטיפול"))
@@ -403,6 +407,7 @@ for p in PESTS:
 <h3 id="signs" style="font-size:24px;margin-top:34px;scroll-margin-top:90px">סימנים לנגיעות</h3>
 <div class="signs">{signs}</div>
 {f'{H2("why","למה הם מגיעים",";margin-top:40px;font-size:30px")}<div class="prose" style="margin-top:14px">' + "".join(f"<p>{E(x)}</p>" for x in d["why"]) + (f'<p><strong>למה לא לחכות:</strong> {E(d["risks"])}</p>' if d.get("risks") else "") + '</div>' if d.get("why") else ""}
+{f'{H2("season","בקיץ: מה משתנה ומתי לטפל",";margin-top:40px;font-size:30px")}<div class="prose" style="margin-top:14px">' + "".join(f"<p>{faq_ans(x)}</p>" for x in sm["season"]) + '</div>' if sm.get("season") else ""}
 {photo_id_box()}
 {guide_box(p["path"])}
 </div></section>
@@ -485,6 +490,11 @@ for s in SERVICES:
 
 
 # Deep pest pages (סוגי תיקנים) — אותו מבנה כמו דפי השירות
+for _p, _d in DEEP_ROACHES.items():
+    if _p == "הדברת-מזיקים/הדברת-תיקן-אמריקאי" and AMERICAN_SUMMER_SECTION not in _d["sections"]:
+        _i = next((i for i, (h, _) in enumerate(_d["sections"]) if h.startswith("אחריות")), len(_d["sections"]))
+        _d["sections"].insert(_i, AMERICAN_SUMMER_SECTION)
+        _d["faq"] = list(_d["faq"]) + AMERICAN_SUMMER_FAQ
 for path, d in DEEP_ROACHES.items():
     s = dict(path=path, name=d["name"], img=d["img"])
     trail = [("דף הבית",""),("הדברת מזיקים","הדברת-מזיקים"),("תיקנים","הדברת-מזיקים/הדברת-תיקנים"),(d["name"],path)]
