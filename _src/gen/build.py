@@ -299,6 +299,16 @@ def mini_prices():
     trs = "".join(f"<tr><td><strong>{E(a)}</strong></td><td>{E(b)}</td><td>{E(c)}</td></tr>" for a,b,c,d in rows)
     return f'<div class="tablebox"><table class="prices"><thead><tr><th scope="col">מזיק</th><th scope="col">אופן ביצוע</th><th scope="col">מחיר לדירה</th></tr></thead><tbody>{trs}</tbody></table></div><p style="font-size:15px;color:var(--muted);margin-top:10px">המחירים כוללים מע״מ. בבתים עם חצר וביובים המחיר שונה. <a href="{url("מחירון")}">למחירון המלא</a></p>'
 
+def news_box(n):
+    """Local news section on a combo page: our own short summary + a link to the source article, then practical advice."""
+    if not n: return ""
+    adv = "".join(f"<li>{E(x)}</li>" for x in n["advice"])
+    return (f'<div style="margin-top:34px;background:#f4f9fc;border:1px solid #d6eaf5;border-radius:18px;padding:22px 24px">'
+            f'<h2 style="font-size:26px;margin:0 0 10px">{E(n["h"])}</h2>'
+            f'<div class="prose">' + "".join(f"<p>{E(x)}</p>" for x in n["text"]) +
+            f'<p style="font-size:15px;color:#4a6572">מקור: <a href="{E(n["url"])}" target="_blank" rel="noopener">{E(n["src"])}</a></p>'
+            f'<h3 style="font-size:21px;margin-top:16px">{E(n["adv_h"])}</h3><ul class="list">{adv}</ul></div></div>')
+
 def combo_path(pk, cpath):
     return COMBO_PESTS[pk]["slug"] + "-" + cpath.replace("הדברה-", "", 1)
 
@@ -631,6 +641,7 @@ for (pk, cp), cd in COMBOS.items():
 {toc_html(toc)}
 {H2("about", h1, ";margin-top:34px")}
 <div class="prose" style="margin-top:16px"><p>{E(cd["intro"])}</p><p>{E(cd["local"])}</p>{local_why}{"".join(f"<p>{E(x)}</p>" for x in d.get("about", [])[:1])}<p>רוצים להעמיק? <a href="{url(P["pest"])}">המדריך המלא: {P["h1"]}</a> — סימנים, שיטות טיפול ומניעה.</p></div>
+{news_box(cd.get("news"))}
 {hoods}
 <h3 id="signs" style="font-size:24px;margin-top:34px;scroll-margin-top:90px">איך מזהים {P["short"]}?</h3>
 <div class="signs">{signs}</div>
