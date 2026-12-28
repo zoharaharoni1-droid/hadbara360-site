@@ -135,7 +135,7 @@ def footer():
 <div><h3>החברה</h3><ul><li><a href="{url("אודות")}">אודות</a></li><li><a href="{url("מחירון")}">מחירון הדברה</a></li><li><a href="{url("המלצות")}">ביקורות</a></li><li><a href="{url("שאלות-נפוצות")}">שאלות נפוצות</a></li><li><a href="{url("בלוג")}">מדריכים</a></li><li><a href="{url("אחריות")}">אחריות</a></li><li><a href="{url("יומן-ביצוע")}">יומן ביצוע</a></li><li><a href="{url("חומרים-מאושרים-ובטיחות")}">חומרים מאושרים ובטיחות</a></li><li><a href="{url("איך-מזהים-מזיקים")}">איך מזהים מזיקים</a></li></ul></div>
 <div><h3>צרו קשר</h3><ul><li><a href="tel:{TEL}" class="ltr">{PHONE}</a></li><li><a href="{E(WA)}" target="_blank" rel="noopener">וואטסאפ</a></li><li><a href="mailto:hadbara360@gmail.com">hadbara360@gmail.com</a></li><li>א׳–ה׳ 7:00–21:00 · ו׳ 7:00–14:00</li><li><a href="{E(WA_SOS)}" target="_blank" rel="noopener">חירום בערב ובלילה – וואטסאפ</a></li></ul></div>
 </div>
-<div class="bottom"><span>© הדברה 360. כל הזכויות שמורות.</span><a href="{url("הצהרת-נגישות")}">הצהרת נגישות</a></div>
+<div class="bottom"><span>© הדברה 360. כל הזכויות שמורות.</span><a href="{url("הצהרת-נגישות")}">הצהרת נגישות</a><a href="{url("מדיניות-פרטיות")}">מדיניות פרטיות</a></div>
 </div></footer>'''
 
 WA_SOS = "https://api.whatsapp.com/send?phone=972559992266&text=" + "שלום, יש לי מקרה חירום (מאתר הדברה 360): "
@@ -233,7 +233,7 @@ def sub_hero(trail, h1, lead, img="photo-sprayer", show_price=False, bug="roach"
 {crumbs_html(trail)}
 <h1 style="margin-top:20px">{h1}</h1>
 <p class="lead">{lead}</p>
-{hero_rating() if rate else ""}
+{hero_rating()}
 <p class="hlic">רישיון מדביר במבנים ובשטח פתוח מס׳ {LICENSE} · חומרים מאושרים ע״י המשרד להגנת הסביבה</p>
 {price}
 <div class="ctas">{phone_btn()}{wa_btn()}</div>
@@ -253,6 +253,7 @@ def lead_form(pest=None):
 <p class="hidden"><label>לא למילוי<input id="lead-hp" tabindex="-1" autocomplete="off"></label></p>
 <button class="btn btn-n" type="submit" id="lead-btn">חזרו אליי</button>
 <p id="lead-msg" role="status" aria-live="polite" style="flex:1 1 100%;margin:0;font-weight:700"></p>
+<p class="lead-priv">נשתמש בפרטים כדי לחזור אליכם. <a href="{url("מדיניות-פרטיות")}">מדיניות פרטיות</a></p>
 </form></div>
 <script src="/assets/lead.js?v={VER}" defer></script>'''
 
@@ -332,6 +333,7 @@ HOME_HEAD = '<link rel="preload" as="image" href="/assets/hero-home.webp" media=
 home = f'''<section class="hero home" style="background-image:url('/assets/hero-home.webp')"><div class="ov"><div class="nobug" aria-hidden="true"><img src="/assets/no-roach.svg" alt="" width="120" height="120" decoding="async"></div><div class="wrap">
 <span class="badge">רישיון מדביר במבנים ובשטח פתוח מס׳ {LICENSE} · חומרים מאושרים ע״י המשרד להגנת הסביבה</span>
 <h1>בית נקי ממזיקים<br>עם אחריות בכתב</h1>
+{hero_rating()}
 <ul class="v4"><li>מדביר מוסמך עם ניסיון בבתים, בניינים ועסקים</li><li>מחיר ברור מראש, בלי הפתעות בסוף</li><li>פותרים את הבעיה מהשורש, לא רק מרססים</li><li>גם אחרי הטיפול אנחנו כאן, לכל שאלה</li></ul>
 <div class="price"><span>הדברה החל מ־</span><strong>250 ₪</strong><div class="nobug-mini" aria-hidden="true"><img src="/assets/no-roach.svg" alt="" width="120" height="120" decoding="async"></div></div>
 <div class="ctas"><a class="btn btn-g" href="tel:0559992266"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>חייגו: <span class="ltr">055-9992266</span></span></a><a class="btn btn-o" href="https://api.whatsapp.com/send?phone=972559992266&amp;text=שלום! אני פונה אליכם מאתר הדברה 360, חזרו אליי בבקשה" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>וואטסאפ</a></div>
@@ -934,6 +936,30 @@ body = f'''{sub_hero(trail, "חומרים מאושרים ובטיחות בהדב
 pages["חומרים-מאושרים-ובטיחות"] = page("חומרים-מאושרים-ובטיחות", "חומרים מאושרים ובטיחות בהדברה: תינוקות ובעלי חיים | הדברה 360", "הדברה בטוחה בחומרים מאושרים ע״י המשרד להגנת הסביבה: כמה זמן לצאת מהבית, מתי לשטוף, ומה עושים כשיש תינוק, כלב או חתול בבית.", body, [crumbs_schema(trail), faq_schema(SAFE_FAQ)])
 
 # Accessibility
+# Privacy
+trail = [("דף הבית",""),("מדיניות פרטיות","מדיניות-פרטיות")]
+body = f'''<section class="sec"><div class="wrap prose">
+{crumbs_html(trail, True)}
+<h1>מדיניות פרטיות</h1>
+<p>עודכן: דצמבר 2026. כאן כתוב בפשטות איזה מידע נאסף באתר, למה, ומה אפשר לבקש מאיתנו.</p>
+<h2>מי אחראי על המידע</h2>
+<p>זוהר אהרוני, הדברה 360. טלפון <a href="tel:{TEL}" class="ltr" style="white-space:nowrap">{PHONE}</a>, מייל <a href="mailto:hadbara360@gmail.com">hadbara360@gmail.com</a>.</p>
+<h2>איזה מידע נאסף</h2>
+<ul>
+<li><strong>כשממלאים את הטופס:</strong> שם, טלפון, סוג המזיק, הדף שממנו פניתם ואיך הגעתם לאתר (למשל חיפוש בגוגל או מודעה).</li>
+<li><strong>כשמתקשרים או כותבים בוואטסאפ:</strong> המספר שלכם ומה שבחרתם לספר לנו.</li>
+<li><strong>בזמן הגלישה:</strong> נתוני שימוש באתר, כמו דפים שנצפו ולחיצה על כפתור החיוג, דרך Google Analytics ו-Google Ads. הם משתמשים בעוגיות (cookies). בנוסף, מקור ההגעה לאתר נשמר בדפדפן שלכם עד 90 ימים.</li>
+</ul>
+<h2>למה משתמשים במידע</h2>
+<ul><li>כדי לחזור אליכם, לתת הצעת מחיר ולתאם טיפול.</li><li>כדי לתת שירות אחרי הטיפול, כולל אחריות.</li><li>כדי להבין איך משתמשים באתר ואיזה פרסום עובד.</li></ul>
+<p>אין חובה חוקית למסור לנו פרטים. בלי שם וטלפון פשוט לא נוכל לחזור אליכם מהטופס.</p>
+<h2>למי המידע מועבר</h2>
+<p>לספקים שמפעילים עבורנו את המערכות: Supabase (שמירת הפניות), Google (מדידה ופרסום) ו-WhatsApp, אם בחרתם לכתוב לנו שם. חלקם שומרים מידע מחוץ לישראל. נמסור מידע גם אם החוק מחייב.</p>
+<h2>הזכויות שלכם</h2>
+<p>אפשר לבקש לראות את המידע שיש לנו עליכם, לתקן אותו או לבקש למחוק אותו. כתבו או התקשרו אלינו, ונטפל בזה. את העוגיות אפשר לחסום או למחוק בהגדרות הדפדפן.</p>
+</div></section>'''
+pages["מדיניות-פרטיות"] = page("מדיניות-פרטיות", "מדיניות פרטיות | הדברה 360", "איזה מידע נאסף באתר הדברה 360, למה הוא משמש, למי הוא מועבר ואיך מבקשים לראות, לתקן או למחוק אותו.", body, [crumbs_schema(trail)])
+
 trail = [("דף הבית",""),("הצהרת נגישות","הצהרת-נגישות")]
 body = f'''<section class="sec"><div class="wrap narrow prose">{crumbs_html(trail, dark=True)}
 <h1 style="font-size:40px;color:var(--navy)">הצהרת נגישות</h1>
