@@ -4,7 +4,7 @@
 // 3) לחיצה על טלפון / וואטסאפ / שליחת טופס נשלחות ל-Google Analytics ול-Google Ads — ברגע שיוכנסו הקודים למטה.
 (function () {
   // ─── קודי חיבור (ריק = כבוי). מוכנסים כשנפתחים החשבונות ───
-  var GA4_ID = '';                 // לדוגמה: 'G-XXXXXXXXXX'
+  var GA4_ID = 'G-9H5V68448W';                 // לדוגמה: 'G-XXXXXXXXXX'
   var ADS_ID = 'AW-673067185';               // לדוגמה: 'AW-1234567890'
   var ADS_LABELS = { lead: 'KA6mCMrPnscdELHh-MAC', whatsapp: 'DtjgCNDPnscdELHh-MAC', call: 'OSicCM3PnscdELHh-MAC' }; // תוויות ההמרה מ-Google Ads
 
