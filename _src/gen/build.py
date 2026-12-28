@@ -22,7 +22,7 @@ WA_PHOTO = "https://api.whatsapp.com/send?phone=972559992266&text=" + "שלום!
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_ASSETS = os.path.join(ROOT, "site", "assets")
 OUT = os.path.join(ROOT, "dist")
-VER = "22"
+VER = "23"
 
 E = html.escape
 PEST_BY = {p["path"]: p for p in PESTS}
@@ -183,6 +183,11 @@ def rating_bar(big=False):
             f'<span>{d["count"]} ביקורות בגוגל</span></div>'
             f'<a class="btn rbar-w" href="{E(d["write_url"])}" target="_blank" rel="noopener">כתבו לנו ביקורת</a></div>')
 
+def hero_rating():
+    # דירוג גוגל במסך הראשון — מתעדכן לבד מ-reviews.json
+    d = REVIEWS_DATA
+    return (f'<a class="hrate" href="{url("המלצות")}" aria-label="דירוג {d["rating"]:.1f} מתוך 5 בגוגל, {d["count"]} ביקורות">{I_G}<b>{d["rating"]:.1f}</b><span class="stars" aria-hidden="true">★★★★★</span><span>{d["count"]} ביקורות בגוגל</span></a>')
+
 def faq_ans(a):  # [[טקסט|נתיב]] או [[טקסט|https://...]] → קישור
     out = E(a)
     return re.sub(r"\[\[([^|\]]+)\|([^\]]+)\]\]", lambda m: (f'<a href="{html.unescape(m.group(2))}" target="_blank" rel="noopener">{m.group(1)}</a>' if m.group(2).startswith("http") else f'<a href="{url(html.unescape(m.group(2)))}">{m.group(1)}</a>'), out)
@@ -221,13 +226,14 @@ def nobug(kind="roach", mini=False):
     return f'<div class="{"nobug-mini" if mini else "nobug"}" aria-hidden="true"><img src="{src}" alt="" width="120" height="120" decoding="async"></div>'
 NOBUG = nobug()
 
-def sub_hero(trail, h1, lead, img="photo-sprayer", show_price=False, bug="roach", icon=True, pos="", pest=None):
+def sub_hero(trail, h1, lead, img="photo-sprayer", show_price=False, bug="roach", icon=True, pos="", pest=None, rate=False):
     # מחיר "החל מ־" מוצג רק בעמוד הבית
     price = ''
     return f'''<section class="hero sub" style="background-image:url('/assets/{img}.webp'){";background-position:" + pos if pos else ""}"><div class="ov">{nobug(bug) if icon else ""}<div class="wrap">
 {crumbs_html(trail)}
 <h1 style="margin-top:20px">{h1}</h1>
 <p class="lead">{lead}</p>
+{hero_rating() if rate else ""}
 <p class="hlic">רישיון מדביר במבנים ובשטח פתוח מס׳ {LICENSE} · חומרים מאושרים ע״י המשרד להגנת הסביבה</p>
 {price}
 <div class="ctas">{phone_btn()}{wa_btn()}</div>
@@ -677,12 +683,13 @@ pages["אזורי-שירות"] = page("אזורי-שירות", "אזורי שי�
 
 # About
 trail = [("דף הבית",""),("אודות","אודות")]
-body = f'''{sub_hero(trail, "אודות הדברה 360", "מתמחים בהדברת כל סוגי המזיקים, ונותנים מעטפת מלאה לכל צורכי ההדברה בבית ובעסק.", show_price=False)}
+body = f'''{sub_hero(trail, "נעים להכיר, זוהר אהרוני", "מדביר מוסמך והבעלים של הדברה 360. מטפלים בבתים, בבניינים ובעסקים בכל אזור המרכז.", show_price=False, rate=True)}
 <section class="sec"><div class="wrap split" style="align-items:flex-start">
 <div class="prose">
-<p>הדברה 360 היא חברת הדברה מקצועית שמטפלת בכל סוגי המזיקים: ממזיקים נפוצים כמו נמלים, תיקנים ומכרסמים, ועד בעיות מורכבות יותר כמו טרמיטים ופשפשי מיטה. אנחנו נותנים פתרון מקיף במחיר הוגן, בלי להתפשר על איכות השירות.</p>
-<h3>מדביר מוסמך, רישיון מס׳ {LICENSE}</h3>
-<p>הצוות שלנו מנוסה ומוסמך מטעם המשרד להגנת הסביבה. הניסיון מאפשר לנו להעריך במדויק את חומרת הבעיה ולתת שירות מלא: ניטור, הדברה ואחריות.</p>
+<p>אני זוהר אהרוני, מדביר מוסמך במבנים ובשטח פתוח, רישיון מס׳ {LICENSE} מטעם המשרד להגנת הסביבה.</p>
+<h3>איך אני עובד</h3>
+<p>קודם מבינים מה המזיק ומאיפה הוא מגיע, ורק אז בוחרים טיפול. לפעמים זה ריסוס, ולפעמים מספיקים ג׳לים, גרגירים או מלכודות, בלי לצאת מהבית. את המחיר תדעו מראש.</p>
+<p>בסוף כל טיפול תקבלו <a href="{url("יומן-ביצוע")}">יומן ביצוע</a> עם החומרים שבהם השתמשנו, הנחיות ואחריות בכתב.</p>
 <h3>הדברה בטוחה</h3>
 <p>הבטיחות של הלקוחות ושל הסביבה קודמת לכל. אנחנו עובדים רק עם חומרים שאושרו ע״י המשרד להגנת הסביבה, כדי לצמצם ככל האפשר את הפגיעה בסביבה.</p>
 <h3>פתרון מותאם אישית</h3>
@@ -692,8 +699,12 @@ body = f'''{sub_hero(trail, "אודות הדברה 360", "מתמחים בהדב�
 </div>
 <div><img src="/assets/logo-mascot.webp" alt="הדברה 360 - לוגו החברה" width="260" height="260" loading="lazy" style="display:block;margin:0 auto 22px;width:260px;max-width:70%;height:auto">{FEAT}</div>
 </div></section>
+<section class="sec soft"><div class="wrap">
+<div class="sec-head"><div><span class="eyebrow">ביקורות מ־Google</span><h2>מה הלקוחות כותבים</h2></div><a href="{url("המלצות")}" style="font-weight:700">לכל {REVIEWS_DATA["count"]} הביקורות ←</a></div>
+{rating_bar()}{reviews_html([r for r in REV_POOL if re.search("זוהר|זהר", r[1])][:3])}
+</div></section>
 {ctaband("רוצים להכיר אותנו? התקשרו.")}'''
-pages["אודות"] = page("אודות", "אודות הדברה 360 | מדבירים מוסמכים", "הדברה 360: חברת הדברה מקצועית במרכז. מדביר מוסמך, רישיון מדביר במבנים ובשטח פתוח מס׳ 2849, חומרים מאושרים ואחריות בכתב על כל טיפול.", body, [crumbs_schema(trail)])
+pages["אודות"] = page("אודות", "אודות זוהר אהרוני, מדביר מוסמך | הדברה 360", "נעים להכיר: זוהר אהרוני, מדביר מוסמך והבעלים של הדברה 360 במרכז. רישיון מדביר במבנים ובשטח פתוח מס׳ 2849, חומרים מאושרים ואחריות בכתב על כל טיפול.", body, [crumbs_schema(trail)])
 
 # FAQ
 trail = [("דף הבית",""),("שאלות נפוצות","שאלות-נפוצות")]
